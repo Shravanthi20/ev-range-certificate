@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "socbench"
+version = "0.1.0"
+description = "Cross-platform, online, leakage-checked benchmark for pre-trip EV trip-end SOC forecasting with prediction intervals"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy", "pandas", "pyarrow", "scikit-learn", "lightgbm"]
+license = { text = "Apache-2.0" }
+
+[tool.setuptools]
+packages = ["socbench"]

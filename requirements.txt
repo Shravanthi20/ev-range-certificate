@@ -1,0 +1,17 @@
+# Versions used for the paper (Python 3.11)
+numpy==1.26.4
+pandas==2.2.1
+scipy==1.16.1
+scikit-learn==1.9.1
+torch==2.6.0
+lightgbm==4.7.0
+ngboost==0.6.1
+catboost==1.2.10
+interpret==0.7.8
+shap==0.45.0
+matplotlib==3.10.3
+pillow==12.3.0
+pyarrow==22.0.0
+openpyxl==3.1.5
+tabulate
+pytest
