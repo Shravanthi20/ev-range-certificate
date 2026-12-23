@@ -25,37 +25,45 @@ ext = {p: json.load(open(f"results/ext_partial_L1/{p}.json")) for p in PL}
 
 
 # ---------------------------------------------------------------- Fig 1 framework
-def box(ax, x, y, w, h, text, fc, ec, bold=False):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.012,rounding_size=0.02", fc=fc, ec=ec, lw=1.1))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7.3, color=INK,
-            fontweight="bold" if bold else "normal", linespacing=1.35)
+def box(ax, x, y, w, h, title, text, fc, ec, lw=1.0):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.015", fc=fc, ec=ec, lw=lw))
+    ax.text(x + w / 2, y + h - 0.022, title, ha="center", va="top", fontsize=7.4, color=INK, fontweight="bold", linespacing=1.15)
+    ax.text(x + w / 2, y + 0.018, text, ha="center", va="bottom", fontsize=6.8, color=INK, linespacing=1.3)
 
 
-def arrow(ax, a, b, color=MUTED, style="-|>", ls="-"):
-    ax.add_patch(FancyArrowPatch(a, b, arrowstyle=style, mutation_scale=11, color=color, lw=1.1, linestyle=ls))
+def arrow(ax, a, b, color=MUTED, ls="-", lw=1.1):
+    ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=9, color=color, lw=lw, linestyle=ls, shrinkA=0, shrinkB=0))
 
 
-fig, ax = plt.subplots(figsize=(8.4, 4.2))
-ax.set_xlim(-0.02, 1.02); ax.set_ylim(-0.03, 1.0); ax.axis("off")
+fig, ax = plt.subplots(figsize=(6.0, 3.55))
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off"); fig.subplots_adjust(0, 0, 1, 1)
 LB, LO, LG, LY = "#e8f1fc", "#fdeee5", "#e3f7f2", "#fdf4dc"
-ax.text(0.01, 0.97, "Offline (source platforms)", fontsize=8, color=MUTED, style="italic", va="top")
-ax.text(0.01, 0.50, "Online (unseen target platform, trip by trip)", fontsize=8, color=MUTED, style="italic", va="top")
-box(ax, 0.01, 0.62, 0.20, 0.26, "5 source platforms\n(trips, route-planner\ninputs, BMS labels)", LB, BLUE)
-box(ax, 0.27, 0.62, 0.21, 0.26, "Quantile forecaster\n(A3 QRNN, LightGBM-QR\nor NGBoost;\ncentral or FedAvg)", LB, BLUE)
-box(ax, 0.54, 0.62, 0.20, 0.26, r"Out-of-fold" "\n" r"source scores" "\n" r"$e^-=\hat\ell-y,\ e^+=y-\hat u$" "\n" r"(mass $m_0=20$)", LB, BLUE)
-arrow(ax, (0.21, 0.75), (0.27, 0.75)); arrow(ax, (0.48, 0.75), (0.54, 0.75))
-box(ax, 0.01, 0.10, 0.18, 0.30, "Pre-trip inputs\n(planned route, ETA,\nelevation, start SOC,\noutside temperature)", LO, ORANGE)
-box(ax, 0.24, 0.10, 0.17, 0.30, r"Quantile band" "\n" r"$[\hat\ell_t,\ \hat u_t]$" "\n" r"+ online capacity" "\n" r"estimate", LB, BLUE)
-box(ax, 0.46, 0.06, 0.28, 0.38, "", LG, GREEN)
-ax.text(0.60, 0.405, "TCQR calibration layer", ha="center", fontsize=8.4, fontweight="bold", color=INK)
-ax.text(0.60, 0.245, "weighted quantile of source scores\n+ last W = 200 target scores,\nseparately per tail;\nACI level update per tail (γ = 0.01)\nvariants: shortfall risk control,\nper-driver α",
-        ha="center", va="center", fontsize=7.0, color=INK, linespacing=1.35)
-box(ax, 0.79, 0.24, 0.20, 0.20, r"Interval" "\n" r"$[\hat\ell_t-c^-_t,\ \hat u_t+c^+_t]$" "\n" r"charge-before-" "\n" r"departure decision", LY, YELLOW)
-box(ax, 0.79, 0.01, 0.20, 0.15, "BMS after trip:\nΔSOC, pack energy\n(adds a new score)", LO, ORANGE)
-arrow(ax, (0.19, 0.25), (0.24, 0.25)); arrow(ax, (0.41, 0.25), (0.46, 0.25)); arrow(ax, (0.74, 0.34), (0.79, 0.34))
-arrow(ax, (0.79, 0.085), (0.74, 0.085), color=ORANGE, ls="--")
-arrow(ax, (0.64, 0.62), (0.64, 0.44), color=BLUE)
-arrow(ax, (0.375, 0.62), (0.325, 0.40), color=BLUE)
+X, W, H = [0.005, 0.262, 0.519, 0.776], 0.219, 0.225
+Y1, Y2, Y3 = 0.725, 0.385, 0.03
+for y, s in ((Y1, "Offline: vehicle types with data"), (Y2, "Before each trip on the new vehicle type"), (Y3, "After each trip")):
+    ax.text(0.005, y + H + 0.014, s, fontsize=7.4, color=MUTED, style="italic", va="bottom")
+box(ax, X[0], Y1, W, H, "Source trips", "planned route,\nBMS labels", LB, BLUE)
+box(ax, X[1], Y1, W, H, "Quantile forecaster", "online QRNN,\nLightGBM or NGBoost", LB, BLUE)
+box(ax, X[2], Y1, W, H, "Source scores", "out-of-fold errors\n" r"$\hat\ell-y$ and $y-\hat u$", LB, BLUE)
+box(ax, X[0], Y2, W, H, "Trip inputs", "route, ETA, elevation,\nstart SOC,\ntemperature", LO, ORANGE)
+box(ax, X[1], Y2, W, H, "Quantile band", r"$[\hat\ell_t,\ \hat u_t]$" "\nwith online\ncapacity estimate", LB, BLUE)
+box(ax, X[2], Y2, W, H, "Calibration (TCQR)", "source scores + last\n200 target scores,\neach tail separately", LB, BLUE)
+box(ax, X[3], Y2, W, H, "Bound for the driver", r"$\hat u_t$ + margin:" "\ncharge before\ndeparture or not", LY, YELLOW)
+box(ax, X[3], Y3, W, H, "BMS reading", "SOC used;\nmiss if above\nthe bound", LO, ORANGE)
+box(ax, X[2], Y3, W, H, "Trust certificate", r"proven limit $U_T$ on" "\naverage risk; certified\n" r"if $U_T\leq 10\%$", LG, GREEN, 2)
+box(ax, X[1], Y3, W, H, "Earned margin", "spare misses set the\nupper-tail level\n" r"$a$ from 0.02 to 0.08", LG, GREEN, 2)
+m1, m2, m3 = Y1 + H / 2, Y2 + H / 2, Y3 + H / 2
+for i in (0, 1):
+    arrow(ax, (X[i] + W, m1), (X[i + 1], m1))
+for i in (0, 1, 2):
+    arrow(ax, (X[i] + W, m2), (X[i + 1], m2))
+arrow(ax, (X[1] + W / 2, Y1), (X[1] + W / 2, Y2 + H), BLUE); arrow(ax, (X[2] + W / 2, Y1), (X[2] + W / 2, Y2 + H), BLUE)
+arrow(ax, (X[3] + W / 2, Y2), (X[3] + W / 2, Y3 + H))
+arrow(ax, (X[3], m3), (X[2] + W, m3), GREEN, lw=1.8); arrow(ax, (X[2], m3), (X[1] + W, m3), GREEN, lw=1.8)
+arrow(ax, (X[1] + W * 0.8, Y3 + H), (X[2] + W * 0.2, Y2), GREEN, lw=1.8)
+arrow(ax, (X[3] + W * 0.2, Y3 + H), (X[2] + W * 0.8, Y2), ORANGE, ls="--")
+ax.text(X[2] + W * 0.13, (Y2 + Y3 + H) / 2 - 0.012, "tail level", fontsize=6.8, color=INK, va="center")
+ax.text(X[3] - 0.045, (Y2 + Y3 + H) / 2 - 0.012, "new score", fontsize=6.8, color=INK, va="center", ha="right")
 fig.savefig(f"{OUT}/fig1_framework.png"); plt.close(fig)
 
 
