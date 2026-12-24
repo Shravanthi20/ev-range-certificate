@@ -1,11 +1,11 @@
-"""PROTOCOL.md, Extensions XVI: F1, F2, F3, F6, F7 and F8 on all eleven test types.
+"""PROTOCOL.md, Extensions XVI: F1, F2, F3, F6, F7 and F8 on the seven test types. The first run also held the four battery types of the withdrawn study (D4 = LFP01, NMC01, NMC02, NMC03).
 python fleet_eval.py --inputs=L1   ->  results/fleet/{summary,curve,schedules,departure,cold,cars,distance}.csv"""
 import time, itertools
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd
 import certificate as K, fleet_core as F
 
-T7 = ["VW_ID3", "CUPRA_Born", "Renault_Zoe", "Tesla_Model_3", "Audi_e-tron", "Smart_ED", "iMiEV_iOn"]; D4 = ["LFP01", "NMC01", "NMC02", "NMC03"]; ALL = T7 + D4; OUT = "results/fleet/"
+T7 = ["VW_ID3", "CUPRA_Born", "Renault_Zoe", "Tesla_Model_3", "Audi_e-tron", "Smart_ED", "iMiEV_iOn"]; D4 = []; ALL = T7 + D4; OUT = "results/fleet/"
 METHODS = ["OQRNN", "PID", "CQRmix", "TCQR", "Constant 0.02", "Constant 0.02, scaled", "Published", "Simple", "Published extension", "Main", "Main, per car"]; SCALE, SLIM = 10., .05
 
 

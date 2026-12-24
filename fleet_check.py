@@ -44,6 +44,6 @@ def job(a):
 
 
 if __name__ == "__main__":
-    t0 = time.time(); P = sys.argv[1].split(",") if len(sys.argv) > 1 else ["VW_ID3", "CUPRA_Born", "Renault_Zoe", "Tesla_Model_3", "NMC02", "NMC03", "iMiEV_iOn"]
+    t0 = time.time(); P = sys.argv[1].split(",") if len(sys.argv) > 1 else ["VW_ID3", "CUPRA_Born", "Renault_Zoe", "Tesla_Model_3", "Audi_e-tron", "Smart_ED", "iMiEV_iOn"]
     with ProcessPoolExecutor(4) as ex: A = pd.DataFrame(ex.map(job, [(p, e, m) for p in P for m in (True, False) for e in range(3)]))
     B = pd.read_csv(f"{DIR}/summary.csv").rename(columns={KEY: "type"}).set_index(["type", "seed", "method"]); q = A.set_index(["type", "seed", "method"]); d = (q - B.loc[q.index, q.columns]).abs(); print("runs", len(q)); print(d.groupby(["type", "method"]).max().to_string()); print("largest difference", d.max().max(), "| certificates lost on a reduced trip", int(q.lost_reduced.sum()), round(time.time() - t0), "s")

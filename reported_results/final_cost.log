@@ -1,0 +1,8 @@
+round 1: first version 1.458 ms, rule of the article 1.795 ms, ratio 1.23
+round 2: first version 1.509 ms, rule of the article 1.940 ms, ratio 1.29
+round 3: first version 1.491 ms, rule of the article 1.905 ms, ratio 1.28
+round 4: first version 1.453 ms, rule of the article 1.854 ms, ratio 1.28
+round 5: first version 1.497 ms, rule of the article 2.008 ms, ratio 1.34
+round 6: first version 1.507 ms, rule of the article 1.934 ms, ratio 1.28
+round 7: first version 1.319 ms, rule of the article 1.730 ms, ratio 1.31
+ratio, median of 7 rounds: 1.28 (from 1.23 to 1.34) | largest difference to the bounds of fleet_core.py on 1023 trips: 0.0e+00
