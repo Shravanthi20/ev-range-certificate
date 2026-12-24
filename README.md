@@ -1,5 +1,8 @@
 # Risk certificates and earned reserve margins for EV range
 
+> **Notice, 24 December 2026: the study of the 79 cars is withdrawn.** The charging records it uses (Zenodo 10.5281/zenodo.16868546) contain altered copies: 205 pairs of files hold the same charges, shifted by whole days and with changed odometer values, partly under another battery type. The 79 cars are therefore not independent, and test drives were in the training data. All statements on the 79 cars below and in `reported_results/drives_test` and `reported_results/withdrawn_79_cars` must not be used. See the last sections of `PROTOCOL.md` and `drives_copies.py`. The seven types of the trip tests are not affected; their results with the repaired rule for overlapping trips are in `reported_results/fleet`.
+> The replacement is a test on 100 separate fleets of Audi e-tron (doi:10.17632/4ptsn8pzz2.2). Its rules are fixed in `PROTOCOL.md`, Extensions XVII, before it is run (`audi_fleet_copies.py`, `audi_fleet_trips.py`, `audi_fleet_test.py`).
+
 Code, protocol and aggregated results for the paper *Anytime-Valid Risk Certificates and Earned Reserve Margins for Range Estimation on New Electric Vehicle Types*.
 
 When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle type it was never trained on, this code answers: **after how many trips has the average risk of a trip using more SOC than its bound been shown to be below 10 %?** It is a statistical statement, not a safety approval.
