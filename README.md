@@ -6,7 +6,7 @@ When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle 
 
 - **Risk certificate** (`certificate.py`): after every trip, an upper limit on the average probability of arriving below the reserve. It stays valid however often it is checked.
 - **Earned reserve margin** (`earned.py`): the margin starts cautious and is relaxed only when the certificate could survive a further miss.
-- **Look-ahead guarantee**: with j spare misses, the certificate holds during the next j trips whatever happens (`tests/test_lookahead.py`).
+- **Look-ahead guarantee**: with j spare misses, the certificate holds during the next j trips to end, whatever happens (`tests/test_lookahead.py`). When trips overlap, the rule used for the results below does not count the other trips under way; `fleet_rule.py` repairs this (`tests/test_fleet_rule.py`). The runs with the repaired rule are planned in `PROTOCOL.md`, Extensions XVI, and are not included yet.
 - **SOC-Bench** (`socbench/`): the leakage-checked, leave-one-platform-out benchmark as a small package.
 
 ## Quick start (no dataset needed)
@@ -34,7 +34,7 @@ python -m pytest tests
 
 The baseline is our version of the online quantile network of Zhu et al. (IEEE Trans. Transp. Electrif., 2025). A drive is everything between two charges.
 
-**What the method does not do.** At the same miss rate, a constant margin needs less reserve on ten of the eleven types. On the 79 cars the baseline is already close to its target and the earned margin does not raise the coverage. The calibrator CQRmix comes close in certified trips and is ahead on NMC02. With the simple margin, trips over 20 km are under-covered (0.75 to 0.81 on five types); the long-trip extension raises this to 0.88 on 690 Tesla trips, 0.86 on 940 Audi trips and 0.89 on 161 Smart trips. The certificate is about the average over a vehicle type so far, not about each car, each trip or the future.
+**What the method does not do.** The first certificate comes at the same trip as with the constant level 0.02; TCQR and CQRmix are certified in all runs as well. On the 79 cars, 2.5 to 2.8 % of the drives use more than 5 pp above the bound, against 1.8 to 2.2 % for the baseline and 0.6 to 0.9 % for the constant level 0.02. At the same miss rate, a constant margin needs less reserve on ten of the eleven types. On the 79 cars the baseline is already close to its target and the earned margin does not raise the coverage. The calibrator CQRmix comes close in certified trips and is ahead on NMC02. With the simple margin, trips over 20 km are under-covered (0.75 to 0.81 on five types); the long-trip extension raises this to 0.88 on 690 Tesla trips, 0.86 on 940 Audi trips and 0.89 on 161 Smart trips. The certificate is about the average over a vehicle type so far, not about each car, each trip or the future.
 
 **Corrected data.** 13 of the 2478 development trips had recording errors (a missing SOC stored as 0, or charging inside the log). `experiment.py` repairs ten and leaves out three. The first four vehicle types were first tested with the uncorrected data; these results are in `reported_results_first_run/`, and `SOC_UNCORRECTED=1` reproduces them. All results of the paper are in `reported_results/`.
 
@@ -157,7 +157,10 @@ python rwth_test.py --inputs=L1 run report
 python rwth_check.py                                      # second implementation; must report differences below 1e-9
 python fair_copy.py --inputs=L1 --types=Smart_ED,iMiEV_iOn
 
-# 13. Figures of the paper (folder in FIG_OUT)
+# 13. Trips under way: how often the certificate was exposed
+python exposure.py --inputs=L1
+
+# 14. Figures of the paper (folder in FIG_OUT)
 FIG_OUT=paper python paper/make_figures_ieee.py      # PowerShell: $env:FIG_OUT="paper"; python paper/make_figures_ieee.py
 ```
 
