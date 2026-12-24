@@ -50,6 +50,33 @@ if INPUTS != "L0":
     T["dist_km"] = T.dist_km * np.exp(r2.normal(0, NOISE["d"], len(T)))        # planned vs driven route
     T["elev_gain_m"] = T.elev_gain_m * np.exp(r2.normal(0, NOISE["elev"], len(T)))   # map DEM vs measured
     T["elev_loss_m"] = T.elev_loss_m * np.exp(r2.normal(0, NOISE["elev"], len(T)))
+def correct(T, minutes=2):
+    """Recording errors (PROTOCOL.md, Extensions XI and XII). An SOC of zero at the start or end of a trip is a missing
+    reading: take the first or last valid reading if it lies within two minutes, else leave the trip out. Two BMW i3 logs
+    contain charging: left out. Applied after the planner noise is drawn, so that every other trip keeps its inputs."""
+    T = T.copy()
+    i3 = T.platform == "BMW_i3"
+    drop = list(T.index[i3 & T.trip_id.astype(str).isin(["TripB04", "TripB09"])])
+    T.loc[i3 & (T.trip_id.astype(str) == "TripB14"), "soc_end"] = 34.6         # last row of the log is 0.0, the row 0.1 s before 34.6
+    rows = pd.read_parquet("data/eved_ev_phev_rows.parquet", columns=["VehId", "Trip", "Timestamp(ms)", "HV Battery SOC[%]"])
+    for i, r in T[(T.soc_start <= 0) | (T.soc_end <= 0)].iterrows():
+        g = rows[(rows.VehId == int(r.vehicle_id[4:])) & (rows.Trip == int(r.trip_id))].sort_values("Timestamp(ms)")
+        s = g["HV Battery SOC[%]"].to_numpy()
+        t = (g["Timestamp(ms)"] - g["Timestamp(ms)"].min()).to_numpy() / 60000
+        j = np.flatnonzero(s > 0)
+        if not len(j) or (r.soc_start <= 0 and t[j[0]] > minutes) or (r.soc_end <= 0 and t[-1] - t[j[-1]] > minutes):
+            drop.append(i)
+            continue
+        if r.soc_start <= 0:
+            T.loc[i, "soc_start"] = s[j[0]]
+        if r.soc_end <= 0:
+            T.loc[i, "soc_end"] = s[j[-1]]
+    T["dsoc"] = T.soc_start - T.soc_end
+    return T.drop(index=drop).reset_index(drop=True)
+
+
+if not os.environ.get("SOC_UNCORRECTED"):                                     # set it to reproduce the first registered runs
+    T = correct(T)
 cap = (T.batt_energy_kwh.abs() / T.dsoc * 100)[T.dsoc >= 3].groupby(T.platform).median()
 # NOTE: for a held-out target platform this platform median is NOT used (it would leak target labels);
 # run_fold() replaces it with online_capacity(), which only uses trips completed before the current one.
@@ -281,6 +308,9 @@ OFFLINE_GRID = [(lr, wd) for lr in (1e-3, 3e-3) for wd in (0.0, 1e-4)]
 def tune_b3(S):
     """All tuning uses source data only. Offline lr/weight decay: validation pinball loss.
     Online lr/steps: inner leave-one-source-platform-out, simulated online stream, mean Winkler."""
+    if not os.environ.get("SOC_RETUNE"):                                      # settings chosen in the registered runs
+        key = "|".join([INPUTS, os.path.basename(TRIPS)[:-8], "full" if "elev_gain_m" in FE else "reduced", ",".join(sorted(S.platform.unique()))])
+        return tuple(tuple(v) for v in json.load(open("tuned_settings.json"))[key])
     offline = min(OFFLINE_GRID, key=lambda g: _b3_train(S, 0, *g)[3])
     scores = {g: [] for g in ONLINE_GRID}
     for p in sorted(S.platform.unique()):

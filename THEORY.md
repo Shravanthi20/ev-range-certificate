@@ -45,6 +45,8 @@ where the +∞ point carries the weight of the test point (1). In words: the sou
 
 ## Theorem 1 (long-run coverage per tail, with no assumptions on the data)
 
+(Condition: y_t lies within the clipping limits of the interval. [-100, 100] pp always satisfies it; the -10 pp used in the experiments does not hold for 11 faulty development trips, see PROTOCOL.md, Extensions XI.)
+
 For any sequence (x_t, y_t), whether shifted, drifting or even adversarial, any base forecaster, any source scores, and any m0, W ≥ 0, the following holds for each tail k and every horizon T ≥ 1:
 
   | (1/T) Σ_{t=1..T} err^k_t − α_k |  ≤  (max(α_k, 1 − α_k) + γ) / (γ T).

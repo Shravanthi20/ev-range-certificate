@@ -11,3 +11,5 @@ paper/fig/
 paper/latex_wevj/
 *.log
 !reported_results/*.log
+
+!reported_results_first_run/**/*.log

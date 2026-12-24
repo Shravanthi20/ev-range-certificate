@@ -8,7 +8,7 @@ for s in range(3):
     for m,(lo,hi) in X.items():
         c=(y>=lo)&(y<=hi); q=Q.stats(y,hi); R.append(dict(m=m,first=q["first"],cert=q["cert_share"],cover=c.mean(),f20=c[:20].mean(),miss=(y>hi).mean(),over=np.maximum(hi-y,0).mean(),full=(hi>=100).mean(),covL=c[L].mean()))
     f=lambda lo,hi: np.c_[(y>=lo)&(y<=hi),y>hi,np.maximum(hi-y,0)]; D.append(f(T[0],e)-f(*T))
-d=pd.DataFrame(R); print(d.round(3).to_string())
+d=pd.DataFrame(R); d.to_csv("results/zoe_test_extra.csv",index=False); print(d.round(3).to_string())
 D=np.mean(D,0); wk=pd.to_datetime(pd.Series(r["t"])).dt.strftime("%G%V").to_numpy(); u,i=np.unique(wk,return_inverse=True); I=[np.flatnonzero(i==k) for k in range(len(u))]; q=np.random.default_rng(0)
 B=[D[np.concatenate([I[k] for k in q.integers(0,len(u),len(u))])].mean(0) for _ in range(2000)]; print("earned - TCQR cover,miss,over",D.mean(0).round(3),np.percentile(B,[2.5,97.5],0).round(3).tolist(),"weeks",len(u))
 print("medians km, dsoc",np.median(km).round(1),np.median(y).round(1),"total km",km.sum().round(),"early 45 misses per seed (earned)")

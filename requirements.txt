@@ -15,3 +15,4 @@ pyarrow==22.0.0
 openpyxl==3.1.5
 tabulate
 pytest
+psutil==7.0.0

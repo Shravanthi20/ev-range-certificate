@@ -50,7 +50,7 @@ box(ax, X[1], Y2, W, H, "Quantile band", r"$[\hat\ell_t,\ \hat u_t]$" "\nwith on
 box(ax, X[2], Y2, W, H, "Calibration (TCQR)", "source scores + last\n200 target scores,\neach tail separately", LB, BLUE)
 box(ax, X[3], Y2, W, H, "Bound for the driver", r"$\hat u_t$ + margin:" "\ncharge before\ndeparture or not", LY, YELLOW)
 box(ax, X[3], Y3, W, H, "BMS reading", "SOC used;\nmiss if above\nthe bound", LO, ORANGE)
-box(ax, X[2], Y3, W, H, "Trust certificate", r"proven limit $U_T$ on" "\naverage risk; certified\n" r"if $U_T\leq 10\%$", LG, GREEN, 2)
+box(ax, X[2], Y3, W, H, "Risk certificate", r"proven limit $U_T$ on" "\naverage risk; certified\n" r"if $U_T\leq 10\%$", LG, GREEN, 2)
 box(ax, X[1], Y3, W, H, "Earned margin", "spare misses set the\nupper-tail level\n" r"$a$ from 0.02 to 0.08", LG, GREEN, 2)
 m1, m2, m3 = Y1 + H / 2, Y2 + H / 2, Y3 + H / 2
 for i in (0, 1):
@@ -144,7 +144,7 @@ axs[1].set_title("(b) What each profile trades", fontsize=8.5, loc="left")
 fig.tight_layout(); fig.savefig(f"{OUT}/fig5_driver_profiles.png"); plt.close(fig)
 
 # ---------------------------------------------------------------- Fig 6 forecaster families (dot plot)
-F = pd.read_csv("results/forecasters_L1.csv").groupby(["forecaster", "method"]).picp.mean()
+F = pd.read_csv("results/forecasters_L1_rev.csv").groupby(["forecaster", "method"]).picp.mean()
 a3_raw = np.mean([ext_metric(p, "B3_online_QRNN") for p in PL]); a3_t = np.mean([ext_metric(p, "B3+TCQR") for p in PL])
 rows = [("A3 online QRNN", a3_raw, a3_t),
         ("LightGBM-QR", F[("LightGBM-QR", "raw band")], F[("LightGBM-QR", "TCQR")]),

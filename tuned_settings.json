@@ -1,0 +1,322 @@
+{
+ "L0|trips|full|Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L0|trips|full|BMW_i3,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L0|trips|full|BMW_i3,Leaf_EV,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L0|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L0|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L0|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L": [
+  [
+   0.001,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips|full|Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips|full|BMW_i3,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.001,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips|full|BMW_i3,Leaf_EV,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_2.0L": [
+  [
+   0.001,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L": [
+  [
+   0.001,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L2|trips|full|Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L2|trips|full|BMW_i3,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.001,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L2|trips|full|BMW_i3,Leaf_EV,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L2|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L2|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_2.0L": [
+  [
+   0.001,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L2|trips|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L": [
+  [
+   0.003,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng05|full|Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng05|full|BMW_i3,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng05|full|BMW_i3,Leaf_EV,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng05|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.001,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng05|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng05|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L": [
+  [
+   0.001,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng10|full|Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng10|full|BMW_i3,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng10|full|BMW_i3,Leaf_EV,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng10|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng10|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips_eng10|full|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips|reduced|BMW_i3,Leaf_EV,PHEV_1.4L,PHEV_1.5L,PHEV_1.8L,PHEV_2.0L": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ],
+ "L1|trips|reduced|BMW_i3,Leaf_EV": [
+  [
+   0.003,
+   0.0001
+  ],
+  [
+   0.01,
+   5
+  ]
+ ]
+}
