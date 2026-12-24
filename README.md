@@ -30,7 +30,7 @@ Seven vehicle types that were not used for training (`reported_results/fleet`):
 | Smart electric drive | 6 | 7583 | 67, 46, 46 | 0.99 / 0.78 | 0.867 / 0.801 | 1.2 / 1.9 |
 | Mitsubishi i-MiEV / Peugeot iOn | 3 | 2132 | 45, 45, 45 | 0.95 / 0.86 | 0.875 / 0.832 | 2.3 / 3.0 |
 
-Fleet test: 164 863 trips of 2433 Audi e-tron in 100 separate fleets (`reported_results/audi_fleets`). The plan (`PROTOCOL.md`, Extensions XVII) and the programs were in this repository before the run (commit 1b64c06).
+First fleet test: 164 863 trips of 2433 Audi e-tron in 100 separate fleets (`reported_results/audi_fleets`). The plan (`PROTOCOL.md`, Extensions XVII) and the programs were in this repository before the run (commit 1b64c06).
 
 | Fleets | First certificate (trip) | Certified trips: earned / constant at the same reserve | Gain (95 % interval over the fleets) | Coverage: earned / baseline | Unused reserve (pp): earned / constant 0.02 | Certified states at risk from trips under way: this rule / earlier rule |
 |---|---|---|---|---|---|---|
@@ -38,11 +38,20 @@ Fleet test: 164 863 trips of 2433 Audi e-tron in 100 separate fleets (`reported_
 | 30 fleets of 30 cars | 45 to 227 | 0.94 / 0.81 | 0.13 (0.11 to 0.15) | 0.887 / 0.736 | 3.6 / 4.5 | 0.0 / 0.2 % |
 | 10 fleets of 100 cars | 45 to 136 | 0.94 / 0.81 | 0.13 (0.11 to 0.15) | 0.890 / 0.736 | 3.9 / 4.7 | 0.0 / 2.5 % |
 
-The gain is above zero in each of the 100 fleets. All of them drive the same model. The results with the trips in which the SOC rises are in the files ending in `_rises.csv`. The baseline is our version of the online quantile network of Zhu et al. (IEEE Trans. Transp. Electrif., 2025).
+The gain is above zero in each of the 100 fleets. The results with the trips in which the SOC rises are in the files ending in `_rises.csv`. The baseline is our version of the online quantile network of Zhu et al. (IEEE Trans. Transp. Electrif., 2025).
 
-**Planned, not yet run:** a second fleet test with another model, 205 Nissan Leaf in Great Britain. Rules and programs: `PROTOCOL.md`, Extensions XVIII, and `leaf_fleet_*.py`.
+Second fleet test: 157 511 trips of 205 Nissan Leaf (24 kWh) in Great Britain, every fleet started in October, January, April and July (`reported_results/leaf_fleets`). The plan (`PROTOCOL.md`, Extensions XVIII) and the programs were in this repository before the run (commit 3046aeb). The Leaf is one of the six development types, so the forecaster was trained again without it. The fleets of different size use the same cars.
 
-**What the method does not do.** The first certificate comes at the same trip as with the constant level 0.02. At the same miss rate, a constant margin needs less reserve on all seven types and in the fleets. In fleets of 10 to 100 cars, the calibrator CQRmix holds 0.6 to 1.0 km less range per trip and has slightly fewer misses, but it is certified on 0.06 to 0.13 fewer of the trips. On the Zoe, the interval of the gain over a constant margin includes zero. Counting the trips under way costs 0.3 to 2.8 % more reserve in these fleets and 6.5 % in one of 1000 cars. The certificate is about the average over a vehicle type so far, not about each car, each trip or the future.
+| Fleets, four starts each | First certificate (trip) | Certified trips: earned / constant at the same reserve | Gain (95 % interval over the fleets) | Coverage: earned / baseline | Unused reserve (pp): earned / constant 0.02 | Certified states at risk from trips under way: this rule / earlier rule |
+|---|---|---|---|---|---|---|
+| 20 fleets of 10 cars (primary) | 45 to 152 | 0.96 / 0.86 | 0.10 (0.09 to 0.11) | 0.881 / 0.826 | 3.4 / 4.4 | 0.0 / 0.1 % |
+| 6 fleets of 30 cars | 45 to 152 | 0.95 / 0.88 | 0.07 (0.07 to 0.08) | 0.882 / 0.827 | 3.5 / 4.4 | 0.0 / 0.4 % |
+| 2 fleets of 100 cars | 45 to 183 | 0.96 / 0.89 | 0.07 | 0.883 / 0.826 | 3.6 / 4.6 | 0.0 / 7.9 % |
+| 1 fleet of 205 cars | 45 to 197 | 0.99 / 0.94 | 0.05 | 0.870 / 0.836 | 3.1 / 4.3 | 0.0 / 6.4 % |
+
+The gain is above zero in all 116 records and smaller than in the Audi fleets. Few certificates were lost with any version of the rule, so counting the trips under way prevented hardly any loss here. The results with the trips slower than 5 km/h are in the files ending in `_slow.csv`; they give the same picture (gain 0.10 in fleets of 10 cars).
+
+**What the method does not do.** The first certificate comes at the same trip as with the constant level 0.02. At the same miss rate, a constant margin needs less reserve on all seven types and in the fleets. In fleets of 10 to 100 cars, the calibrator CQRmix holds 0.6 to 1.0 km (Audi) and 0.1 to 0.3 km (Nissan) less range per trip and has fewer misses, but it is certified on 0.06 to 0.15 fewer of the trips. On the Zoe, the interval of the gain over a constant margin includes zero. Counting the trips under way costs 0.3 to 3.7 % more reserve in these fleets and 6.5 % in one of 1000 cars. The certificate is about the average over a vehicle type so far, not about each car, each trip or the future.
 
 **Withdrawn study.** An earlier version contained a study of 79 cars from public charging records. The source contains altered copies: 205 pairs of files hold the same charges, shifted by whole days and with changed odometer values, partly under another battery type (`drives_copies.py`). The study is withdrawn. Its old results are kept in `reported_results/drives_test` and `reported_results/withdrawn_79_cars` for the record and must not be used.
 
@@ -62,7 +71,7 @@ No raw data and no per-trip tables are included. Download the datasets from thei
 | Audi e-tron (Stanford) | https://doi.org/10.25740/yx490wc6642 | CC BY-NC-ND 4.0: may be analysed, but converted data may not be passed on |
 | Smart electric drive, i-MiEV, iOn (RWTH Aachen) | https://doi.org/10.18154/RWTH-2024-01907 | see the record page; only summary results are included here |
 | Audi e-tron fleet, 3082 cars (Balaram et al.) | https://doi.org/10.17632/4ptsn8pzz2.2 | CC BY-NC-ND 4.0: only summary results are included here |
-| Nissan Leaf fleet, 215 cars (My Electric Avenue, EA Technology) | https://www.eatechnology.com/resources/projects/my-electric-avenue-data-download ("My Electric Avenue Technical Data") | Open Database License 1.0 |
+| Nissan Leaf fleet, 215 cars (My Electric Avenue, EA Technology) | https://www.eatechnology.com/resources/projects/my-electric-avenue-data-download ("My Electric Avenue Technical Data") | Open Database License 1.0. The files in `reported_results/leaf_fleets` contain information from My Electric Avenue, which is made available under this licence |
 | Withdrawn: charging records (Tao et al.) | https://doi.org/10.5281/zenodo.16868546 | CC BY 4.0; contains altered copies, see `drives_copies.py` |
 
 Set `EV_DATA_ROOT` to the folder that holds `eVED/eVED_*_week.csv`, `VED-master/Data/VED_Static_Data_PHEV&EV.xlsx` and `BMWi3/Measurement Data/`. The Zoe zip uses Deflate64, which Python's `zipfile` cannot open; use 7-Zip or Windows Explorer.
@@ -205,7 +214,7 @@ FIG_OUT=paper python paper/make_figures_fleet.py --inputs=L1
 **Exact numbers.** Network training depends on the number of CPU threads. `revise_train.py` and `zoe_test.py` use two threads and reproduce the saved ID.3, Born and Zoe forecasts exactly; one or four threads give slightly different networks. Python 3.11 was used; versions are in `requirements.txt`.
 
 ## Protocol
-`PROTOCOL.md` records the settings, every deviation, and which choices were made before or after results were seen. It is the authors' own dated log; it was not deposited in a public registry. The plan of the fleet test was in this repository before the run (commit 1b64c06). It mentions a few files of early runs (for example `results/v1_leaky/`) that are not included here. `THEORY.md` holds the statements and proofs of the calibration layer.
+`PROTOCOL.md` records the settings, every deviation, and which choices were made before or after results were seen. It is the authors' own dated log; it was not deposited in a public registry. The plans of the two fleet tests were in this repository before the runs (commits 1b64c06 and 3046aeb). It mentions a few files of early runs (for example `results/v1_leaky/`) that are not included here. `THEORY.md` holds the statements and proofs of the calibration layer.
 
 `certificate_check.py`, `headroom_check.py` and `long_diag.py` are exploratory checks and not results.
 
