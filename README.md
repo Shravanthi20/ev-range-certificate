@@ -51,6 +51,10 @@ Second fleet test: 157 511 trips of 205 Nissan Leaf (24 kWh) in Great Britain, e
 
 The gain is above zero in all 116 records and smaller than in the Audi fleets. Few certificates were lost with any version of the rule, so counting the trips under way prevented hardly any loss here. The results with the trips slower than 5 km/h are in the files ending in `_slow.csv`; they give the same picture (gain 0.10 in fleets of 10 cars).
 
+**Same proof, less reserve** (`after_certificate.py`, `reported_results/after`). For the same share of certified trips, the earned margin holds 9 to 26 % less unused reserve than a constant margin on the seven types (the interval of the Zoe includes zero), 19 % less in the Audi fleets of 30 cars, and 22 % less in the Nissan fleets of 10 cars. It misses more trips for this, 5 to 8 % instead of 2 to 3 %.
+
+**After the first certificate.** On the trips that started after the first certificate, the earned margin missed 5.6 to 8.3 % on the seven types and 6.2 to 7.9 % in the fleets, below 10 % in each of the 672 runs. This analysis was made after all tests (`PROTOCOL.md`, Extensions XX).
+
 **What the method does not do.** The first certificate comes at the same trip as with the constant level 0.02. At the same miss rate, a constant margin needs less reserve on all seven types and in the fleets. In fleets of 10 to 100 cars, the calibrator CQRmix holds 0.6 to 1.0 km (Audi) and 0.1 to 0.3 km (Nissan) less range per trip and has fewer misses, but it is certified on 0.06 to 0.15 fewer of the trips. On the Zoe, the interval of the gain over a constant margin includes zero. Counting the trips under way costs 0.3 to 3.7 % more reserve in these fleets and 6.5 % in one of 1000 cars. The certificate is about the average over a vehicle type so far, not about each car, each trip or the future.
 
 **Withdrawn study.** An earlier version contained a study of 79 cars from public charging records. The source contains altered copies: 205 pairs of files hold the same charges, shifted by whole days and with changed odometer values, partly under another battery type (`drives_copies.py`). The study is withdrawn. Its old results are kept in `reported_results/drives_test` and `reported_results/withdrawn_79_cars` for the record and must not be used.
@@ -205,6 +209,8 @@ python leaf_fleet_test.py --inputs=L1 --fleet-trips=<trips.parquet> run report -
 python leaf_fleet_test.py --inputs=L1 --fleet-trips=<trips.parquet> run report                # 8 processes
 python leaf_fleet_test.py --inputs=L1 --fleet-trips=<trips.parquet> run report --with-slow
 python fleet_check.py 10-01_2014-10,10-02_2014-10 results/leaf_fleets fleet                   # second implementation
+
+python after_certificate.py --inputs=L1                    # reserve at equal proof, trips after the first certificate (needs steps 13 to 15)
 
 # 16. Figures of the paper (folder in FIG_OUT)
 FIG_OUT=paper python paper/make_figures_ieee.py      # PowerShell: $env:FIG_OUT="paper"; python paper/make_figures_ieee.py
