@@ -6,7 +6,7 @@ When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle 
 
 - **Risk certificate** (`certificate.py`): after every trip, an upper limit on the average probability that a trip uses more SOC than its bound. It stays valid however often it is checked.
 - **Earned reserve margin** (`fleet_rule.py`, `fleet_core.py`): the margin starts cautious. It is reduced only while the certificate can absorb a miss on the departing trip and on every other trip under way.
-- **Fleet theorem** (proof in `fleet_rule.py`, worst-case test in `tests/test_fleet_rule.py`): the certificate then cannot be lost before a trip with the full margin is missed. An earlier version of the rule (`earned.py`) did not count the trips under way.
+- **Fleet theorem** (proof in `fleet_rule.py`; `python fleet_rule.py` also goes through every order of 14 departures and arrivals with up to seven trips under way): the certificate then cannot be lost before a trip with the full margin is missed. An earlier version of the rule (`earned.py`) did not count the trips under way.
 - **SOC-Bench** (`socbench/`): the leakage-checked, leave-one-platform-out benchmark as a small package.
 
 ## Quick start (no dataset needed)
@@ -167,7 +167,6 @@ python etron_test.py --inputs=L1
 python etron_check.py                                     # second implementation, written from the formulas; must report differences below 1e-9
 python fair_copy.py --inputs=L1                           # rebuilt baseline within one vehicle type
 python fair_copy.py --inputs=L1 --types=Audi_e-tron
-python bet_check.py                                       # fixed against adaptive bets
 
 # 12. Fifth final test, fleet cars (Smart electric drive, i-MiEV/iOn); several cars drive at the same time
 python -I rwth_trips.py <data dir> capacity results/rwth_capacity.csv
@@ -179,7 +178,7 @@ python rwth_check.py                                      # second implementatio
 python fair_copy.py --inputs=L1 --types=Smart_ED,iMiEV_iOn
 
 # 13. Results of the paper on the seven types: rule that counts the trips under way, scaling for long trips
-python fleet_rule.py                                      # worst-case test of the fleet theorem
+python fleet_rule.py                                      # worst-case tests of the fleet theorem: random schedules and every order of 14 events
 python fleet_forecast.py --inputs=L1                      # collects the forecasts of steps 4 to 12
 python fleet_eval.py --inputs=L1                          # results/fleet/*.csv
 python fleet_boot.py --inputs=L1                          # 95 % intervals, 1000 draws
@@ -187,6 +186,7 @@ python fleet_optimal.py --inputs=L1                       # best possible rule
 python fleet_extra.py --inputs=L1                         # development types
 python fleet_report.py --inputs=L1
 python fleet_check.py                                     # second implementation; must report differences below 1e-12
+python bet_check.py                                       # certificate against adaptive bets and Wald's sequential test
 python final_cost.py --inputs=L1                          # time of the calibration step: this rule against its first version
 
 # 14. Fleet test: 100 fleets of Audi e-tron (car-data.parquet from doi:10.17632/4ptsn8pzz2.2)

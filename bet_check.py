@@ -1,10 +1,11 @@
-"""Extensions XIV (PROTOCOL.md): certificate with fixed bets against adaptive (predictable) bets of Waudby-Smith and Ramdas.
+"""Extensions XIV and XIX (PROTOCOL.md): certificate with 19 fixed bets against adaptive (predictable) bets of Waudby-Smith and Ramdas and against
+Wald's sequential test, in which one smaller risk has to be chosen in advance. The real records are those of the seven test types.
 python bet_check.py   -> results/bet_check.csv"""
 import sys; sys.argv = ["x", "--inputs=L1"]
 import numpy as np, pandas as pd
 from concurrent.futures import ProcessPoolExecutor
 import certificate as K
-L = np.log(1 / K.DELTA); TAU = K.TAU
+L = np.log(1 / K.DELTA); TAU = K.TAU; B = np.arange(1, 20) / 20
 
 
 def adaptive(x, c, tau=TAU):
@@ -17,10 +18,17 @@ def adaptive(x, c, tau=TAU):
 
 
 def grid(x, tau=TAU):
-    S = np.cumsum(x, 1).astype(int); n = x.shape[1]; T = np.arange(1, n + 1); H = np.stack([K.log_evidence(np.arange(n + 1), k, tau) for k in T], 1); return H[S, np.arange(n)]
+    S = np.cumsum(x, 1).astype(int); n = x.shape[1]; T = np.arange(1, n + 1)
+    if len(x) == 1: z = S[0][:, None] * np.log1p(-B) - T[:, None] * np.log1p(-B * tau); return (z.max(1) + np.log(np.exp(z - z.max(1)[:, None]).mean(1)))[None]      # one long record
+    H = np.stack([K.log_evidence(np.arange(n + 1), k, tau) for k in T], 1); return H[S, np.arange(n)]
 
 
-METHODS = {"grid": grid, "adaptive 1/2": lambda x: adaptive(x, .5), "adaptive 3/4": lambda x: adaptive(x, .75)}
+def wald(x, p1, tau=TAU):
+    """log likelihood ratio of a constant risk p1 to tau after every trip. It equals the evidence of the article with the single bet b = (tau - p1) / (tau (1 - p1))."""
+    S = np.cumsum(x, 1); T = np.arange(1, x.shape[1] + 1); r = S * np.log(p1 / tau) + (T - S) * np.log((1 - p1) / (1 - tau)); b = (tau - p1) / (tau * (1 - p1)); assert np.allclose(r, S * np.log1p(-b) - T * np.log1p(-b * tau)); return r
+
+
+METHODS = {"grid": grid, "adaptive 1/2": lambda x: adaptive(x, .5), "adaptive 3/4": lambda x: adaptive(x, .75), "Wald 0.02": lambda x: wald(x, .02), "Wald 0.05": lambda x: wald(x, .05)}
 
 
 def job(a):
@@ -40,15 +48,12 @@ def real():
         k = np.flatnonzero(hi < K.CAP); pos = np.searchsorted(k, np.arange(len(y)), side="right") - 1
         for m, f in METHODS.items():
             c = f((y > hi)[k][None].astype(float))[0] >= L; O.append(dict(part="real", case=p, seed=s, method=m, median=k[c.argmax()] + 1 if c.any() else np.inf, share=np.where(pos >= 0, c[np.maximum(pos, 0)], False).mean()))
-    import review3_eval as V, earned as Q, drives_test as D
-    for p in ("VW_ID3", "CUPRA_Born", "Renault_Zoe", "Tesla_Model_3"):
-        r = np.load(f"results/clean/clean/{p}.npz"); y = r["y"]
-        for s in range(3): add(p, s, y, Q.earned(r[f"o_{s}"][:, 2], y, r["src_hi"], fixed=.02)[0])
-    for p in D.TYPES:
-        r = dict(np.load(f"results/drives_test/{p}.npz")); y = r["y"]; order, k = D.ended(pd.DataFrame(dict(start=r["start"], end=r["end"]))); H = Q.spare_table(len(y))
-        for s in range(3): add(p, s, y[order], D.run(r[f"o_{s}"], y, r["src_lo"], r["src_hi"], order, k, H, "Constant", fixed=.02)[1][order])
-    a = pd.read_csv("results/clean/methods.csv").query("kind == 'clean' and L == -10 and method == 'Constant 0.02'").rename(columns=dict(platform="type")); b = pd.read_csv("results/drives_test/summary.csv").query("method == 'Constant 0.02'")
-    w = pd.concat([a, b]).set_index(["type", "seed"]); g = pd.DataFrame([o for o in O if o["method"] == "grid"]).set_index(["case", "seed"]); w = w.loc[g.index]
+    import fleet_core as F
+    w = pd.read_csv("results/fleet/summary.csv").query("method == 'Constant 0.02, scaled'").set_index(["type", "seed"])
+    for p in ("VW_ID3", "CUPRA_Born", "Renault_Zoe", "Tesla_Model_3", "Audi_e-tron", "Smart_ED", "iMiEV_iOn"):
+        z = F.Rec(F.load(p)); lim = F.limits(len(z.y))
+        for s in range(3): hi = z.method(s, lim, "Constant 0.02, scaled")[1]; add(p, s, z.y[z.order], hi[z.order])
+    g = pd.DataFrame([o for o in O if o["method"] == "grid"]).set_index(["case", "seed"]); w = w.loc[g.index]
     assert (g["median"] == w["first"]).all() and np.allclose(g.share, w.cert), "the grid must reproduce the published certificates"; print("published certificates reproduced in", len(g), "runs")
     return O
 

@@ -45,3 +45,27 @@ def adversary(H, seed, rule, steps=700):
             was = now
         else: road.append(rule(H.h(S, T), len(road)) > LOW)
     return breach, lost
+
+
+def every_order(H, T0, events=14, cars=7, rule=level):
+    """Every order of departures, arrivals and misses over a number of events, from every state after T0 counted trips in which h >= r holds,
+    with at most `cars` trips under way. Returns the number of states and of breaches of the theorem. A miss on a trip with the largest margin
+    ends the protection, so no path goes on after it."""
+    seen = set(); breach = 0; todo = [(S, T0, r, c, 0) for S in range(H.lim[T0] + 1) for r in range(min(H.h(S, T0), cars) + 1) for c in range(cars - r + 1)]
+    while todo:
+        q = todo.pop()
+        if q in seen: continue
+        seen.add(q); S, T, r, c, n = q                                         # misses, counted trips, reduced and cautious trips under way, events so far
+        if n == events: continue
+        if r + c < cars: red = rule(H.h(S, T), r + c) > LOW; todo.append((S, T, r + red, c + (not red), n + 1))
+        for red, k in ((1, r), (0, c)):
+            for miss in ((0, 1) if red else (0,)) if k else ():
+                S1, T1, r1 = S + miss, T + 1, r - red; breach += not H.certified(S1, T1) or H.h(S1, T1) < r1; todo.append((S1, T1, r1, c - (1 - red), n + 1))
+    return len(seen), breach
+
+
+if __name__ == "__main__":
+    H = Spare(1100); old = lambda h, m: level(h); START = (45, 60, 100, 200, 500, 1000)
+    for name, rule in (("rule of the article (h - m)", level), ("m ignored", old)):
+        a = [adversary(H, s, rule) for s in range(300)]; e = [every_order(H, T0, rule=rule) for T0 in START]
+        print(name, "| 300 random schedules, up to 25 cars: breaches", sum(q[0] for q in a), "| every order of 14 departures and arrivals, up to 7 cars, after", START, "trips: states", sum(q[0] for q in e), "breaches", sum(q[1] for q in e))

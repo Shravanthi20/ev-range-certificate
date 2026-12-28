@@ -74,7 +74,7 @@ for i, (nm, f, c) in enumerate(M): ax.bar(x + (i - 2) * .16, [f(p) for p in PL],
 ax.axhline(.9, color=INK, lw=.9, ls="--", zorder=4); ax.set_xticks(x, [LAB[p] for p in PL]); ax.set_ylim(.3, 1); ax.set_ylabel("Coverage"); ax.legend(ncol=5, loc="upper center", bbox_to_anchor=(.5, 1.2)); fig.tight_layout(); save(fig, "fig_types")
 
 # 6 first trips
-fig, ax = plt.subplots(figsize=(COL, 2.15)); run = lambda c: np.cumsum(np.asarray(c[:40], float)) / np.arange(1, 41)
+fig, ax = plt.subplots(figsize=(COL, 2.1)); run = lambda c: np.cumsum(np.asarray(c[:40], float)) / np.arange(1, 41)
 for nm, f, c, ls in (("OQRNN + TCQR", lambda p: ex[p]["curves"]["B3+TCQR"]["cover"], BLUE, "-"), ("RECAL", lambda p: mcur[p]["curves"]["RECAL"]["cover"], YELLOW, "-."), ("ACI", lambda p: mcur[p]["curves"]["ACI"]["cover"], GREY, ":"), ("OQRNN (baseline)", lambda p: ex[p]["curves"]["B3_online_QRNN"]["cover"], ORANGE, "--")):
     ax.plot(np.arange(1, 41), np.mean([run(f(p)) for p in PL], 0), color=c, lw=1.7, ls=ls, label=nm)
 ax.axhline(.9, color=INK, lw=.8, ls=(0, (1, 2))); ax.set_xlim(1, 40); ax.set_ylim(.3, 1.02); ax.set_xlabel("Trips completed on the new vehicle type"); ax.set_ylabel("Cumulative coverage"); ax.legend(ncol=2, loc="lower center"); save(fig, "fig_first_trips")

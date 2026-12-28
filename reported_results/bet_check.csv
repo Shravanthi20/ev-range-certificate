@@ -2,96 +2,145 @@ part,case,method,median,share,seed
 time,0,grid,45.0,1.0,
 time,0,adaptive 1/2,61.0,1.0,
 time,0,adaptive 3/4,44.0,1.0,
+time,0,Wald 0.02,36.0,1.0,
+time,0,Wald 0.05,56.0,1.0,
 time,0.02,grid,66.0,1.0,
 time,0.02,adaptive 1/2,75.0,1.0,
 time,0.02,adaptive 3/4,62.0,1.0,
+time,0.02,Wald 0.02,56.0,1.0,
+time,0.02,Wald 0.05,70.0,1.0,
 time,0.04,grid,120.0,1.0,
 time,0.04,adaptive 1/2,123.0,1.0,
 time,0.04,adaptive 3/4,108.0,0.99925,
+time,0.04,Wald 0.02,95.0,0.984,
+time,0.04,Wald 0.05,97.0,1.0,
 time,0.05,grid,167.0,0.9995,
 time,0.05,adaptive 1/2,169.0,0.999,
 time,0.05,adaptive 3/4,177.0,0.9755,
+time,0.05,Wald 0.02,155.0,0.80725,
+time,0.05,Wald 0.05,139.0,0.9985,
 time,0.07,grid,542.0,0.7705,
 time,0.07,adaptive 1/2,596.0,0.70125,
 time,0.07,adaptive 3/4,947.0,0.521,
+time,0.07,Wald 0.02,inf,0.26225,
+time,0.07,Wald 0.05,429.0,0.7015,
 wrong,constant,grid,,0.039,
 wrong,constant,adaptive 1/2,,0.0319,
 wrong,constant,adaptive 3/4,,0.0355,
+wrong,constant,Wald 0.02,,0.047,
+wrong,constant,Wald 0.05,,0.05,
 wrong,drifting,grid,,0.0009,
 wrong,drifting,adaptive 1/2,,0.00045,
 wrong,drifting,adaptive 3/4,,0.00135,
+wrong,drifting,Wald 0.02,,0.00395,
+wrong,drifting,Wald 0.05,,0.00065,
 wrong,bursty,grid,,0.0195,
 wrong,bursty,adaptive 1/2,,0.02085,
 wrong,bursty,adaptive 3/4,,0.0245,
-real,VW_ID3,grid,45.0,0.9139784946236559,0.0
-real,VW_ID3,adaptive 1/2,61.0,0.9012707722385142,0.0
-real,VW_ID3,adaptive 3/4,44.0,0.9149560117302052,0.0
+wrong,bursty,Wald 0.02,,0.03115,
+wrong,bursty,Wald 0.05,,0.03235,
+real,VW_ID3,grid,45.0,0.9296187683284457,0.0
+real,VW_ID3,adaptive 1/2,61.0,0.9149560117302052,0.0
+real,VW_ID3,adaptive 3/4,44.0,0.9335288367546432,0.0
+real,VW_ID3,Wald 0.02,36.0,0.946236559139785,0.0
+real,VW_ID3,Wald 0.05,56.0,0.9286412512218963,0.0
 real,VW_ID3,grid,45.0,0.9521016617790812,1.0
 real,VW_ID3,adaptive 1/2,61.0,0.9364613880742912,1.0
 real,VW_ID3,adaptive 3/4,44.0,0.956989247311828,1.0
-real,VW_ID3,grid,45.0,0.9442815249266863,2.0
-real,VW_ID3,adaptive 1/2,61.0,0.9315738025415444,2.0
-real,VW_ID3,adaptive 3/4,44.0,0.9521016617790812,2.0
+real,VW_ID3,Wald 0.02,36.0,0.9657869012707723,1.0
+real,VW_ID3,Wald 0.05,56.0,0.946236559139785,1.0
+real,VW_ID3,grid,45.0,0.9521016617790812,2.0
+real,VW_ID3,adaptive 1/2,61.0,0.9364613880742912,2.0
+real,VW_ID3,adaptive 3/4,44.0,0.956989247311828,2.0
+real,VW_ID3,Wald 0.02,36.0,0.9657869012707723,2.0
+real,VW_ID3,Wald 0.05,56.0,0.946236559139785,2.0
 real,CUPRA_Born,grid,45.0,0.8915816326530612,0.0
 real,CUPRA_Born,adaptive 1/2,61.0,0.8724489795918368,0.0
 real,CUPRA_Born,adaptive 3/4,44.0,0.9017857142857143,0.0
+real,CUPRA_Born,Wald 0.02,36.0,0.9221938775510204,0.0
+real,CUPRA_Born,Wald 0.05,56.0,0.8915816326530612,0.0
 real,CUPRA_Born,grid,66.0,0.9170918367346939,1.0
 real,CUPRA_Born,adaptive 1/2,82.0,0.8966836734693877,1.0
 real,CUPRA_Born,adaptive 3/4,71.0,0.9107142857142857,1.0
-real,CUPRA_Born,grid,45.0,0.8954081632653061,2.0
-real,CUPRA_Born,adaptive 1/2,61.0,0.8737244897959183,2.0
-real,CUPRA_Born,adaptive 3/4,44.0,0.9043367346938775,2.0
+real,CUPRA_Born,Wald 0.02,56.0,0.9298469387755102,1.0
+real,CUPRA_Born,Wald 0.05,70.0,0.9119897959183674,1.0
+real,CUPRA_Born,grid,45.0,0.923469387755102,2.0
+real,CUPRA_Born,adaptive 1/2,61.0,0.8954081632653061,2.0
+real,CUPRA_Born,adaptive 3/4,44.0,0.9298469387755102,2.0
+real,CUPRA_Born,Wald 0.02,36.0,0.9477040816326531,2.0
+real,CUPRA_Born,Wald 0.05,56.0,0.9081632653061225,2.0
 real,Renault_Zoe,grid,103.0,0.7272727272727273,0.0
-real,Renault_Zoe,adaptive 1/2,100.0,0.7352941176470589,0.0
-real,Renault_Zoe,adaptive 3/4,92.0,0.7566844919786097,0.0
-real,Renault_Zoe,grid,103.0,0.7272727272727273,1.0
-real,Renault_Zoe,adaptive 1/2,109.0,0.7112299465240641,1.0
-real,Renault_Zoe,adaptive 3/4,107.0,0.7165775401069518,1.0
+real,Renault_Zoe,adaptive 1/2,105.0,0.7219251336898396,0.0
+real,Renault_Zoe,adaptive 3/4,103.0,0.7272727272727273,0.0
+real,Renault_Zoe,Wald 0.02,95.0,0.7486631016042781,0.0
+real,Renault_Zoe,Wald 0.05,97.0,0.7433155080213903,0.0
+real,Renault_Zoe,grid,85.0,0.7754010695187166,1.0
+real,Renault_Zoe,adaptive 1/2,93.0,0.7540106951871658,1.0
+real,Renault_Zoe,adaptive 3/4,86.0,0.7727272727272727,1.0
+real,Renault_Zoe,Wald 0.02,75.0,0.8021390374331551,1.0
+real,Renault_Zoe,Wald 0.05,84.0,0.7780748663101604,1.0
 real,Renault_Zoe,grid,120.0,0.6818181818181818,2.0
-real,Renault_Zoe,adaptive 1/2,118.0,0.6871657754010695,2.0
-real,Renault_Zoe,adaptive 3/4,111.0,0.7058823529411765,2.0
-real,Tesla_Model_3,grid,45.0,0.8740359897172236,0.0
-real,Tesla_Model_3,adaptive 1/2,89.0,0.8862467866323908,0.0
-real,Tesla_Model_3,adaptive 3/4,44.0,0.8502570694087404,0.0
-real,Tesla_Model_3,grid,121.0,0.8746786632390745,1.0
-real,Tesla_Model_3,adaptive 1/2,118.0,0.9158097686375322,1.0
-real,Tesla_Model_3,adaptive 3/4,120.0,0.8489717223650386,1.0
-real,Tesla_Model_3,grid,45.0,0.8676092544987146,2.0
-real,Tesla_Model_3,adaptive 1/2,104.0,0.8804627249357326,2.0
-real,Tesla_Model_3,adaptive 3/4,44.0,0.8438303341902313,2.0
-real,LFP01,grid,170.0,0.9272805507745266,0.0
-real,LFP01,adaptive 1/2,165.0,0.9294320137693631,0.0
-real,LFP01,adaptive 3/4,187.0,0.9199655765920827,0.0
-real,LFP01,grid,85.0,0.9612736660929432,1.0
-real,LFP01,adaptive 1/2,89.0,0.959552495697074,1.0
-real,LFP01,adaptive 3/4,81.0,0.9647160068846816,1.0
-real,LFP01,grid,103.0,0.9457831325301205,2.0
-real,LFP01,adaptive 1/2,104.0,0.9470740103270223,2.0
-real,LFP01,adaptive 3/4,104.0,0.9427710843373494,2.0
-real,NMC01,grid,207.0,0.9192789968652038,0.0
-real,NMC01,adaptive 1/2,210.0,0.9181034482758621,0.0
-real,NMC01,adaptive 3/4,223.0,0.9130094043887147,0.0
-real,NMC01,grid,196.0,0.92358934169279,1.0
-real,NMC01,adaptive 1/2,185.0,0.9278996865203761,1.0
-real,NMC01,adaptive 3/4,44.0,0.9231974921630094,1.0
-real,NMC01,grid,251.0,0.9020376175548589,2.0
-real,NMC01,adaptive 1/2,251.0,0.9020376175548589,2.0
-real,NMC01,adaptive 3/4,271.0,0.8942006269592476,2.0
-real,NMC02,grid,108.0,0.852808988764045,0.0
-real,NMC02,adaptive 1/2,108.0,0.8617977528089887,0.0
-real,NMC02,adaptive 3/4,67.0,0.8640449438202247,0.0
-real,NMC02,grid,152.0,0.8303370786516854,1.0
-real,NMC02,adaptive 1/2,146.0,0.8370786516853933,1.0
-real,NMC02,adaptive 3/4,159.0,0.8224719101123595,1.0
-real,NMC02,grid,152.0,0.8303370786516854,2.0
-real,NMC02,adaptive 1/2,144.0,0.8393258426966292,2.0
-real,NMC02,adaptive 3/4,155.0,0.8269662921348314,2.0
-real,NMC03,grid,67.0,0.9146757679180887,0.0
-real,NMC03,adaptive 1/2,146.0,0.9175199089874858,0.0
-real,NMC03,adaptive 3/4,63.0,0.9169510807736063,0.0
-real,NMC03,grid,66.0,0.9522184300341296,1.0
-real,NMC03,adaptive 1/2,75.0,0.9488054607508533,1.0
-real,NMC03,adaptive 3/4,62.0,0.9567690557451649,1.0
-real,NMC03,grid,46.0,0.9482366325369739,2.0
-real,NMC03,adaptive 1/2,62.0,0.9374288964732651,2.0
-real,NMC03,adaptive 3/4,45.0,0.9493742889647326,2.0
+real,Renault_Zoe,adaptive 1/2,117.0,0.6898395721925134,2.0
+real,Renault_Zoe,adaptive 3/4,102.0,0.7299465240641712,2.0
+real,Renault_Zoe,Wald 0.02,115.0,0.6951871657754011,2.0
+real,Renault_Zoe,Wald 0.05,111.0,0.7058823529411765,2.0
+real,Tesla_Model_3,grid,45.0,0.8791773778920309,0.0
+real,Tesla_Model_3,adaptive 1/2,104.0,0.890745501285347,0.0
+real,Tesla_Model_3,adaptive 3/4,44.0,0.8560411311053985,0.0
+real,Tesla_Model_3,Wald 0.02,36.0,0.859254498714653,0.0
+real,Tesla_Model_3,Wald 0.05,97.0,0.9061696658097687,0.0
+real,Tesla_Model_3,grid,121.0,0.9132390745501285,1.0
+real,Tesla_Model_3,adaptive 1/2,118.0,0.9248071979434447,1.0
+real,Tesla_Model_3,adaptive 3/4,120.0,0.8688946015424165,1.0
+real,Tesla_Model_3,Wald 0.02,116.0,0.8637532133676092,1.0
+real,Tesla_Model_3,Wald 0.05,112.0,0.9286632390745502,1.0
+real,Tesla_Model_3,grid,45.0,0.8541131105398457,2.0
+real,Tesla_Model_3,adaptive 1/2,118.0,0.87146529562982,2.0
+real,Tesla_Model_3,adaptive 3/4,44.0,0.827120822622108,2.0
+real,Tesla_Model_3,Wald 0.02,36.0,0.8258354755784062,2.0
+real,Tesla_Model_3,Wald 0.05,112.0,0.8791773778920309,2.0
+real,Audi_e-tron,grid,45.0,0.9658865529551766,0.0
+real,Audi_e-tron,adaptive 1/2,61.0,0.9642998809996033,0.0
+real,Audi_e-tron,adaptive 3/4,44.0,0.9555731852439509,0.0
+real,Audi_e-tron,Wald 0.02,36.0,0.957159857199524,0.0
+real,Audi_e-tron,Wald 0.05,56.0,0.974613248710829,0.0
+real,Audi_e-tron,grid,66.0,0.9742165807219357,1.0
+real,Audi_e-tron,adaptive 1/2,74.0,0.9710432368107894,1.0
+real,Audi_e-tron,adaptive 3/4,57.0,0.9777865926219754,1.0
+real,Audi_e-tron,Wald 0.02,56.0,0.9781832606108687,1.0
+real,Audi_e-tron,Wald 0.05,70.0,0.9726299087663626,1.0
+real,Audi_e-tron,grid,66.0,0.9742165807219357,2.0
+real,Audi_e-tron,adaptive 1/2,74.0,0.9710432368107894,2.0
+real,Audi_e-tron,adaptive 3/4,57.0,0.9777865926219754,2.0
+real,Audi_e-tron,Wald 0.02,56.0,0.9781832606108687,2.0
+real,Audi_e-tron,Wald 0.05,70.0,0.9726299087663626,2.0
+real,Smart_ED,grid,67.0,0.9903732032177238,0.0
+real,Smart_ED,adaptive 1/2,76.0,0.9891863378610048,0.0
+real,Smart_ED,adaptive 3/4,45.0,0.9915600685744428,0.0
+real,Smart_ED,Wald 0.02,37.0,0.9938019253593564,0.0
+real,Smart_ED,Wald 0.05,71.0,0.9906369510747726,0.0
+real,Smart_ED,grid,46.0,0.9940656732164052,1.0
+real,Smart_ED,adaptive 1/2,62.0,0.9919556903600159,1.0
+real,Smart_ED,adaptive 3/4,45.0,0.9941975471449295,1.0
+real,Smart_ED,Wald 0.02,37.0,0.9952525385731241,1.0
+real,Smart_ED,Wald 0.05,57.0,0.9926150600026374,1.0
+real,Smart_ED,grid,46.0,0.9939337992878808,2.0
+real,Smart_ED,adaptive 1/2,62.0,0.9919556903600159,2.0
+real,Smart_ED,adaptive 3/4,45.0,0.9941975471449295,2.0
+real,Smart_ED,Wald 0.02,37.0,0.9947250428590267,2.0
+real,Smart_ED,Wald 0.05,57.0,0.9926150600026374,2.0
+real,iMiEV_iOn,grid,45.0,0.9272983114446529,0.0
+real,iMiEV_iOn,adaptive 1/2,89.0,0.9291744840525328,0.0
+real,iMiEV_iOn,adaptive 3/4,44.0,0.9291744840525328,0.0
+real,iMiEV_iOn,Wald 0.02,36.0,0.9380863039399625,0.0
+real,iMiEV_iOn,Wald 0.05,84.0,0.9385553470919324,0.0
+real,iMiEV_iOn,grid,45.0,0.9432457786116323,1.0
+real,iMiEV_iOn,adaptive 1/2,61.0,0.9357410881801126,1.0
+real,iMiEV_iOn,adaptive 3/4,44.0,0.9423076923076923,1.0
+real,iMiEV_iOn,Wald 0.02,36.0,0.9455909943714822,1.0
+real,iMiEV_iOn,Wald 0.05,56.0,0.949812382739212,1.0
+real,iMiEV_iOn,grid,45.0,0.9676360225140713,2.0
+real,iMiEV_iOn,adaptive 1/2,61.0,0.9620075046904315,2.0
+real,iMiEV_iOn,adaptive 3/4,44.0,0.9681050656660413,2.0
+real,iMiEV_iOn,Wald 0.02,36.0,0.9718574108818011,2.0
+real,iMiEV_iOn,Wald 0.05,56.0,0.9718574108818011,2.0
