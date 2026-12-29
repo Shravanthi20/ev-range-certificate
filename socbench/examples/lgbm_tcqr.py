@@ -26,11 +26,11 @@ class LGBMQuantileTCQR:
     def predict(self, x):
         X = x[FEATS].to_frame().T.astype(float)
         ql, qm, qh = (float(self.m[a].predict(X)[0]) for a in (0.05, 0.5, 0.95))
-        lo, hi = self.cal.interval(ql, qh)
+        lo, hi = self.cal.interval(ql, qh, x.name)
         return lo, qm, hi
 
     def update(self, x, y, energy_kwh):
-        self.cal.update(y)
+        self.cal.update(y, x.name)
 
 
 if __name__ == "__main__":

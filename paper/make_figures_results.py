@@ -21,7 +21,7 @@ def save(f, n):
 S = pd.read_csv(f"{R}/after/same_proof.csv"); g = pd.read_csv(f"{R}/robust/groups.csv"); g = g[(g.group == "five independent") & (g.measure == "reserve saved at equal certified trips")].iloc[0]
 one = lambda d, k: S[(S.data == d) & ((S.unit == k) if d == "types" else (S["size"] == k))].iloc[0][["saved", "lo", "hi"]].astype(float).to_numpy()
 rows = [("Used to choose the scaling", None, 0)] + [(l, one("types", p), 0) for p, l in T[:2]] + [("Not used to tune the margin", None, 0)] + [(l, one("types", p), 1) for p, l in T[2:]] + [("Mean of these five", np.array([g["mean"], g.lo, g.hi], float), 2), ("Fleets, planned beforehand", None, 0)] + [(f"{'Audi' if d == 'audi' else 'Leaf'}, {k} cars", one(d, k), 1) for d, k in (("audi", 10), ("audi", 30), ("audi", 100), ("leaf", 10), ("leaf", 30))]
-fig, ax = plt.subplots(figsize=(COL, 2.75)); n = len(rows)
+fig, ax = plt.subplots(figsize=(COL, 2.6)); n = len(rows)
 for i, (l, v, kind) in enumerate(rows):
     y = n - 1 - i
     if v is None: ax.text(-.01, y, l, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=7.5, style="italic", color=INK); continue
@@ -31,13 +31,13 @@ ax.axvline(0, color=INK, lw=.8); ax.set_yticks([]); ax.set_ylim(-.7, n - .4); ax
 # miss rate on the trips after the first certificate
 A = pd.read_csv(f"{R}/after/intervals.csv"); B = pd.read_csv(f"{R}/after/runs.csv"); L = [("types", 0, p, l) for p, l in T] + [("audi", 30, None, "Audi, 30 cars"), ("leaf", 10, None, "Leaf, 10 cars")]
 def later(d, s, p, m): a = A[(A.data == d) & (A["size"] == s) & (A.method == m) & ((A.unit == p) if p else True)]; assert len(a) == 1, (d, s, p, m, len(a)); return 100 * float(a.miss.iloc[0])
-fig, ax = plt.subplots(figsize=(COL, 2.05)); y = np.arange(len(L))[::-1]
+fig, ax = plt.subplots(figsize=(COL, 1.95)); y = np.arange(len(L))[::-1]
 for m, l, c, k in (("Constant 0.02, scaled", "Constant level 0.02", ORANGE, "s"), ("CQRmix", "CQRmix", PURPLE, "^"), ("Main", "Earned margin", BLUE, "o")): ax.plot([later(*q[:3], m) for q in L], y, k, color=c, ms=5, mec="white", mew=.6, label=l, zorder=3)
 top = max(100 * B[B.method == "Main"].later_miss); ax.axvline(10, color=INK, lw=.9, ls=(0, (3, 2))); ax.text(9.85, len(L) - .45, "limit", ha="right", va="center", fontsize=7.5); ax.set_yticks(y, [q[3] for q in L]); ax.set_xlim(0, 11); ax.set_ylim(-.6, len(L) - .1); ax.set_xlabel("Missed trips after the first certificate (%)"); ax.legend(loc="upper center", bbox_to_anchor=(.42, 1.17), ncol=3, handletextpad=.1, columnspacing=1); save(fig, "fig_after"); print("highest single run of the earned margin", round(top, 2))
 
 # other risk limits and errors of the planned route
 Q = pd.read_csv(f"{R}/robust/limits.csv"); Q = Q[Q.form == "levels in proportion"].groupby(["data", "tau"])["first"].median(); W = pd.read_csv(f"{R}/robust/route.csv"); W = W[W.method == "Main"]; M = W.groupby(["case", "type"]).mean(numeric_only=True).groupby("case").mean()
-fig, ax = plt.subplots(1, 2, figsize=(COL, 2.25), gridspec_kw=dict(width_ratios=[1.1, 1]))
+fig, ax = plt.subplots(1, 2, figsize=(COL, 2.1), gridspec_kw=dict(width_ratios=[1.1, 1]))
 for d, l, k, ls in (("audi", "Audi, 30 cars", "o", "-"), ("types", "Seven types", "s", "--"), ("leaf", "Leaf, 10 cars", "D", ":")): v = [Q[(d, t)] for t in (.05, .10, .15)]; ax[0].plot([5, 10, 15], v, ls, marker=k, color=BLUE, ms=4.2, lw=1.4, mec="white", mew=.5, label=l)
 ax[0].legend(loc="upper right", bbox_to_anchor=(1.08, 1.04), handlelength=1.9, handletextpad=.4, borderpad=0)
 ax[0].set(xlim=(3.5, 16.5), ylim=(0, 300), xlabel="Risk limit (%)\n(a)", ylabel="Median first certificate (trip)"); ax[0].set_xticks([5, 10, 15])

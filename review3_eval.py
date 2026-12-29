@@ -1,6 +1,6 @@
 """Extensions XI, S2, S3, S5, S6 from the forecasts of clean_run.py. python review3_eval.py"""
 import sys; sys.argv = sys.argv[:1] + ["--inputs=L1"]
-import numpy as np, pandas as pd, certificate as K, earned as Q, longfix as LF
+import numpy as np, pandas as pd, certificate as K, earned as Q, longfix as LF, events
 from earned_eval import SET
 from concurrent.futures import ProcessPoolExecutor
 DEV = ["PHEV_2.0L", "PHEV_1.4L", "Leaf_EV", "PHEV_1.5L", "PHEV_1.8L", "BMW_i3"]; TEST = ["VW_ID3", "CUPRA_Born", "Renault_Zoe", "Tesla_Model_3"]
@@ -29,14 +29,16 @@ def bounds(r, s, g, H, L):
 
 
 def job(a):
-    kind, L, p = a; r = dict(np.load(f"{OUT}{kind}/{p}.npz")); g = load(L); y, km = r["y"], r["km"]; H = Q.spare_table(len(y)); R, C, D, W = [], [], [], []
+    kind, L, p = a; r = dict(np.load(f"{OUT}{kind}/{p}.npz")); g = load(L)
+    if "end" in r: r["y"] = events.Stream(r["y"], *events.arrivals(r["start"], r["end"]))      # development types (Extensions XXIV)
+    y, km = r["y"], r["km"]; H = Q.spare_table(len(y)); R, C, D, W = [], [], [], []
     for s in range(3):
         M = bounds(r, s, g, H, L); b0 = dict(kind=kind, L=L, platform=p, seed=s)
         for m, (lo, hi) in M.items():
             q = Q.stats(y, hi); cov = (y >= lo) & (y <= hi); w = hi - lo
             R.append(b0 | dict(method=m, first=q["first"], cert=q["cert_share"], cover=cov.mean(), first20=cov[:20].mean(), miss=q["miss"], lower_miss=(y < lo).mean(), over=q["over"], width=w.mean(), winkler=(w + 20 * np.maximum(lo - y, 0) + 20 * np.maximum(y - hi, 0)).mean(), min_hi=hi.min()))
             if L == -10:
-                k = r["plan"] > 20; z = Q.stats(y[k], hi[k]) if k.sum() else dict(first=np.nan, cert_share=np.nan); R[-1] |= dict(n_long=k.sum(), long_first=z["first"], long_cert=z["cert_share"])
+                k = r["plan"] > 20; z = Q.stats(np.asarray(y)[k], hi[k]) if k.sum() else dict(first=np.nan, cert_share=np.nan); R[-1] |= dict(n_long=k.sum(), long_first=z["first"], long_cert=z["cert_share"])
                 if p in TEST: D.append((p, s, m, np.c_[cov, y > hi, np.maximum(hi - y, 0)]))
         if L == -10:
             for l in LEV: q = Q.stats(y, Q.earned(r[f"o_{s}"][:, 2], y, r["src_hi"], fixed=l)[0]); C.append(b0 | dict(level=l, over=q["over"], cert=q["cert_share"], miss=q["miss"]))

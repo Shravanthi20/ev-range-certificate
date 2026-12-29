@@ -2,6 +2,7 @@
 import numpy as np, pandas as pd
 from concurrent.futures import ProcessPoolExecutor
 import certificate as K, earned as Q
+import events
 SET = dict(a_min=.02, a_max=.08, need=4)
 
 
@@ -16,13 +17,14 @@ def fang(hi_b, y, src, kind, a=K.TAU, g=Q.__dict__.get("GAMMA", 0.01)):
     """anytimeCP-Run (arXiv 2611.20905, Algorithm 1) on the same source-target mixture, smallest allowed buffer."""
     L = np.log(5.19 / K.DELTA)
     c = {"stitched": 1 + 1.7 * np.sqrt(.72 * L) + 2.45 * L, "hoeffding": 1 + 1.7 * np.sqrt(.72 * L)}.get(kind) or 1 + margin("mixture", 1, 0)
-    B = a / g - a + c; S = Sc = V = 0.0; N = 0; m = 0.0; n = len(y); hi = np.full(n, 100.0); e = y - hi_b
+    B = a / g - a + c; S = Sc = V = 0.0; N = 0; m = 0.0; n = len(y); hi = np.full(n, 100.0); order, ended = events.events(y); y = np.asarray(y); e = y - hi_b; got = np.zeros(n, bool); done = 0
     for t in range(n):
-        eta = a + g * (a * t - Sc - B)
+        for j in order[done:ended[t]]:                                                      # trips that have ended when trip t leaves
+            if got[j]: z = float(y[j] > hi[j]); V += (z - (S / N if N else .5)) ** 2; N += 1; S += z; m = margin(kind, N, V)
+            Sc = S + m
+        done = ended[t]; eta = a + g * (a * done - Sc - B)
         if eta > 0:
-            hi[t] = np.clip(hi_b[t] + Q.quantile(src, Q.M0, e[max(0, t - Q.W):t], 1 - min(eta, 1), False), -10, 100)
-            z = float(y[t] > hi[t]); V += (z - (S / N if N else .5)) ** 2; N += 1; S += z; m = margin(kind, N, V)
-        Sc = S + m
+            hi[t] = np.clip(hi_b[t] + Q.quantile(src, Q.M0, e[order[max(0, done - Q.W):done]], 1 - min(eta, 1), False), -10, 100); got[t] = True
     return hi
 
 

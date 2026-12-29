@@ -20,7 +20,7 @@ def new_trips():
     d = d[(d.km >= .5) & d.dsoc.notna() & (d.lost < .1) & (d.soc_lag0.abs() < 120) & (d.soc_lag1.abs() < 120)].sort_values(["vehicle", "start"])
     d["oat_c"] = d.groupby("vehicle").temp.ffill().fillna(E.T.oat_c.median())
     r = np.random.default_rng(30); n = len(d); h = d.start.dt.hour + d.start.dt.minute / 60; y = d.start.dt.dayofyear
-    D = pd.DataFrame(dict(platform=np.where(d.vehicle.str.startswith("ID"), "VW_ID3", "CUPRA_Born"), vehicle_id=d.vehicle, start_time=d.start, dsoc=d.dsoc,
+    D = pd.DataFrame(dict(platform=np.where(d.vehicle.str.startswith("ID"), "VW_ID3", "CUPRA_Born"), vehicle_id=d.vehicle, start_time=d.start, end_time=d.start + pd.to_timedelta(d["min"], unit="min"), dsoc=d.dsoc,
         true_km=d.km, dist_km=d.km * np.exp(r.normal(0, .05, n)), eta_min=d["min"] * np.exp(r.normal(0, .20, n)), elev_gain_m=0., elev_loss_m=0., soc_start=d.soc0,
         oat_c=d.oat_c, hour_s=np.sin(2*np.pi*h/24), hour_c=np.cos(2*np.pi*h/24), doy_s=np.sin(2*np.pi*y/365), doy_c=np.cos(2*np.pi*y/365), is_phev=0, mass_kg=1800., cap_kwh=58.))
     D["plan_speed"] = D.dist_km / (D.eta_min / 60); D["e_phys"] = E.physics_kwh(D); D["y_e"] = D.dsoc * D.cap_kwh / 100

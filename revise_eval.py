@@ -58,7 +58,7 @@ def job(p):
             for nm, k in bins.items():
                 if k.any(): o_["dist"].append(base | dict(method=m, bin=nm, **row(y, lo, hi, k)))
             if m in ("OQRNN", "TCQR", "Earned", "Constant 0.02", "Own certificate"):
-                for v in np.unique(V): k = V == v; q = Q.stats(y[k], hi[k]); o_["car"].append(base | dict(method=m, car=v, first=q["first"], cert=q["cert_share"], **row(y, lo, hi, k)))
+                for v in np.unique(V): k = V == v; q = Q.stats(np.asarray(y)[k], hi[k]); o_["car"].append(base | dict(method=m, car=v, first=q["first"], cert=q["cert_share"], **row(y, lo, hi, k)))
                 if p in TEST[:2]:
                     for nm, k in {"< 5 C": r["oat"] < 5, "5-15 C": (r["oat"] >= 5) & (r["oat"] < 15), ">= 15 C": r["oat"] >= 15}.items(): o_["temp"].append(base | dict(method=m, bin=nm, **row(y, lo, hi, k)))
         if p in TEST[:2]:
@@ -82,8 +82,10 @@ def flip(d):
 
 
 def part1():
-    with ProcessPoolExecutor(5) as ex: R = list(ex.map(job, DEV + TEST))
+    only = "--dev" in sys.argv                                                    # Extensions XXIV: development types again, rows of the test types kept
+    with ProcessPoolExecutor(5) as ex: R = list(ex.map(job, DEV if only else DEV + TEST))
     D = {k: pd.DataFrame(sum((x[k] for x in R), [])) for k in R[0]}
+    if only: D = {k: pd.concat([d, o[~o.platform.isin(DEV)]], ignore_index=True) if len(d) else o for k, d in D.items() for o in [pd.read_csv(f"{OUT}/{k}.csv")]}
     for k, d in D.items(): d.to_csv(f"{OUT}/{k}.csv", index=False)
     grp = lambda d: d.platform.where(~d.platform.isin(DEV), "Development")
     c = D["curve"].drop(columns="seed").groupby([D["curve"].level.fillna(-1), "platform"]).mean(numeric_only=True)[["over", "cert_share", "miss"]]; res = []

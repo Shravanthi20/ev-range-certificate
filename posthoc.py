@@ -2,6 +2,7 @@
 Usage: python posthoc.py --inputs=L1"""
 import json, sys
 import numpy as np, pandas as pd
+import events
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -12,6 +13,9 @@ SEEDS = (0, 1, 2)
 PART = f"results/ext_partial_{L}"
 PL = ["BMW_i3", "Leaf_EV", "PHEV_1.4L", "PHEV_1.5L", "PHEV_1.8L", "PHEV_2.0L"]
 RAW = {p: dict(np.load(f"{PART}/{p}_raw.npz", allow_pickle=True)) for p in PL}
+for _r in RAW.values():                                                     # outcomes carry the order of the arrivals (events.py)
+    for _k in ("y", "y_stress"):
+        _r[_k] = events.Stream(_r[_k], _r["order"], _r["ended"])
 EXT = {p: json.load(open(f"{PART}/{p}.json")) for p in PL}
 out = []
 
@@ -45,7 +49,9 @@ def calib(lo_b, hi_b, y, src_lo, src_hi, alpha=ALPHA, sig_src=None, sig_t=None, 
     a = {}
     lo, hi = np.zeros(n), np.zeros(n)
     hist = {}
-    for i in range(n):
+    order, ended = events.events(y); y = np.asarray(y)
+
+    def depart(i):
         k = veh[i] if veh is not None else kt[i]
         a.setdefault(k, [alpha / 2, alpha / 2] if not sym else [alpha, alpha])
         # target scores and weights
@@ -72,6 +78,9 @@ def calib(lo_b, hi_b, y, src_lo, src_hi, alpha=ALPHA, sig_src=None, sig_t=None, 
             c = wq(sc, w, lev) if len(sc) else (np.inf if lev > 0 else -np.inf)
             cs.append(float(np.clip(c, -1e3, 1e3)))
         lo[i], hi[i] = lo_b[i] - cs[0] * s_t[i], hi_b[i] + cs[1] * s_t[i]
+
+    def arrive(i):
+        k = veh[i] if veh is not None else kt[i]
         if aci:
             if sym:
                 m = float(not lo[i] <= y[i] <= hi[i])
@@ -79,7 +88,8 @@ def calib(lo_b, hi_b, y, src_lo, src_hi, alpha=ALPHA, sig_src=None, sig_t=None, 
             else:
                 a[k][0] += GAMMA * (alpha / 2 - float(y[i] < lo[i]))
                 a[k][1] += GAMMA * (alpha / 2 - float(y[i] > hi[i]))
-        hist.setdefault(veh[i] if veh is not None else kt[i], []).append(i)
+        hist.setdefault(k, []).append(i)
+    events.replay(order, ended, depart, arrive)
     return np.clip(lo, -10, 100), np.clip(hi, -10, 100)
 
 

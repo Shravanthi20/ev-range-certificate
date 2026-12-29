@@ -13,6 +13,7 @@ from scipy.optimize import nnls
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from folds import GroupKFold
+import events
 from sklearn.ensemble import (RandomForestRegressor, ExtraTreesRegressor, GradientBoostingRegressor,
                               HistGradientBoostingRegressor)
 from sklearn.gaussian_process import GaussianProcessRegressor
@@ -82,6 +83,7 @@ cap = (T.batt_energy_kwh.abs() / T.dsoc * 100)[T.dsoc >= 3].groupby(T.platform).
 # run_fold() replaces it with online_capacity(), which only uses trips completed before the current one.
 T["cap_kwh"] = T.platform.map(cap)
 T["plan_speed"] = T.dist_km / (T.eta_min / 60)
+T["end_time"] = T.start_time + pd.to_timedelta(T.duration_min, unit="min")   # recorded duration, not the planned one: when the outcome is known
 h = T.start_time.dt.hour + T.start_time.dt.minute / 60
 doy = T.start_time.dt.dayofyear
 T["hour_s"], T["hour_c"] = np.sin(2 * np.pi * h / 24), np.cos(2 * np.pi * h / 24)
@@ -116,12 +118,13 @@ M_CAP = 0.5      # prior strength of the source capacity, in "full-battery equiv
 
 def online_capacity(Tt, c0):
     """Usable-capacity estimate available before trip n: measured pack energy / SOC drop over the target
-    platform's trips 1..n-1 (trips with dSOC >= 3 pp), shrunk towards the source prior c0."""
+    platform's trips that have ended at the departure of trip n (dSOC >= 3 pp), shrunk towards the source prior c0."""
+    order, k = events.of(Tt)
     e = Tt.batt_energy_kwh.abs().to_numpy()
     d = Tt.dsoc.to_numpy() / 100
     ok = (Tt.dsoc.to_numpy() >= 3) & np.isfinite(e)
-    E = np.r_[0, np.cumsum(np.where(ok, e, 0))[:-1]]
-    D = np.r_[0, np.cumsum(np.where(ok, d, 0))[:-1]]
+    E = np.r_[0, np.cumsum(np.where(ok, e, 0)[order])][k]
+    D = np.r_[0, np.cumsum(np.where(ok, d, 0)[order])][k]
     return (E + M_CAP * c0) / (D + M_CAP)
 
 
@@ -133,16 +136,22 @@ def prop_layer(p_t, y, cap_t, s_cal, corr=True, use_aci=True):
     n = len(p_t)
     pred, lo, hi = np.zeros(n), np.zeros(n), np.zeros(n)
     a = ALPHA
+    order, k = events.events(y); y = np.asarray(y)                            # past = the last W trips that have ended
     ye = y * cap_t / 100
     pe_all = p_t * cap_t / 100
+    done = 0
     for i in range(n):
-        past = slice(max(0, i - W), i)
-        if corr and i > past.start:
+        if use_aci:
+            for j in order[done:k[i]]:
+                a += GAMMA * (ALPHA - float(not (lo[j] <= y[j] <= hi[j])))
+        done = k[i]
+        past = order[max(0, done - W):done]
+        if corr and len(past):
             mbar = np.mean(np.abs(pe_all[past]))
             ratio = float(np.clip((ye[past].sum() + KAPPA * mbar) / (pe_all[past].sum() + KAPPA * mbar), 0.2, 5.0))
         else:
             ratio = 1.0
-        pc = p_t[: i + 1] * ratio
+        pc = p_t * ratio
         sig = OFF + np.abs(pc)
         st = np.abs(y[past] - pc[past]) / sig[past]
         scores = np.r_[s_cal, st]
@@ -150,8 +159,6 @@ def prop_layer(p_t, y, cap_t, s_cal, corr=True, use_aci=True):
         lev = 1 - (a if use_aci else ALPHA)
         qq = wquantile(scores, wts, min(max(lev, 0.0), 0.999))
         pred[i], lo[i], hi[i] = pc[i], pc[i] - qq * sig[i], pc[i] + qq * sig[i]
-        if use_aci:
-            a += GAMMA * (ALPHA - float(not (lo[i] <= y[i] <= hi[i])))
     return pred, lo, hi
 def wquantile(scores, weights, level, w_test=1.0):
     """Weighted conformal quantile with the test point's mass placed at +inf."""
@@ -287,17 +294,22 @@ def _b3_train(S, seed, lr=1e-3, wd=0.0, max_ep=500, patience=20):
 
 
 def _b3_online(net, sc, med, Tt, lr, steps):
+    """Forecast at each departure, update of the last hidden layer at each arrival (events.py). Needs start_time and end_time."""
     import copy
     net = copy.deepcopy(net)
     Xt = torch.tensor(sc.transform(Tt[FE].fillna(med)), dtype=torch.float32)
     yt = torch.tensor(Tt.y_e.to_numpy(), dtype=torch.float32)
     sgd = torch.optim.SGD(net.body[2].parameters(), lr=lr)                   # last hidden layer only
     out = np.zeros((len(Tt), 3))
-    for n in range(len(Tt)):
+
+    def depart(n):
         with torch.no_grad():
             out[n] = np.sort(net(Xt[n:n + 1]).numpy()[0])
+
+    def arrive(n):
         for _ in range(steps):
             sgd.zero_grad(); pinball(net(Xt[n:n + 1]), yt[n:n + 1]).backward(); sgd.step()
+    events.replay(*events.of(Tt), depart, arrive)
     return out * 100 / Tt.cap_kwh.to_numpy()[:, None]                         # lo, median, hi in dSOC
 
 
@@ -324,7 +336,7 @@ def tune_b3(S):
 
 
 def run_b3(S, Tt, seed, cfg=None):
-    """Global QRNN on energy (early-stopped), then online SGD on the last hidden layer after every target trip."""
+    """Global QRNN on energy (early-stopped), then online SGD on the last hidden layer when a target trip has ended."""
     offline, online = cfg if cfg else (OFFLINE_GRID[0], (1e-3, 5))
     net, sc, med, _ = _b3_train(S, seed, *offline)
     return _b3_online(net, sc, med, Tt, *online)
@@ -340,7 +352,9 @@ def run_fold(target):
         Tt["dsoc_phys"] = 100 * Tt.e_phys / Tt.cap_kwh
         Tt["y_e"] = Tt.dsoc * Tt.cap_kwh / 100
     S_fit, S_cal = split_source(S_all)
+    order, kk = events.of(Tt)
     y = Tt.dsoc.to_numpy()
+    y_ev = events.Stream(y, order, kk)
     res, curves = {}, {}
 
     def add(name, pred, lo, hi):
@@ -391,8 +405,12 @@ def run_fold(target):
     pp = {k: p_t.copy() for k in lo}
     a_aci = ALPHA
     w_ratio = np.ones(len(s_cal)); w_test = 1.0
+    done = 0
     for i in range(n):
-        past = slice(max(0, i - W), i)
+        for j in order[done:kk[i]]:                                            # outcomes known at this departure
+            a_aci += GAMMA * (ALPHA - float(not (lo["ACI"][j] <= y[j] <= hi["ACI"][j])))
+        done = kk[i]
+        past = order[max(0, done - W):done]
         # WCP: refit the density-ratio classifier every 10 trips on target features seen so far
         if i >= 5 and (i % 10 == 0 or i == 5):
             clf = LogisticRegression(max_iter=2000, C=1.0).fit(
@@ -409,19 +427,18 @@ def run_fold(target):
         # ACI on SCP
         qa = cquantile(s_cal, min(1.0, max(0.0, 1 - a_aci))) if a_aci > 0 else 1e3
         lo["ACI"][i], hi["ACI"][i] = p_t[i] - qa * sig_t[i], p_t[i] + qa * sig_t[i]
-        a_aci += GAMMA * (ALPHA - float(not (lo["ACI"][i] <= y[i] <= hi["ACI"][i])))
         # RECAL: target-only scores of the last W trips (source SCP until 9 target trips exist)
         st_past = np.abs(y[past] - p_t[past]) / sig_t[past]
-        qr = cquantile(st_past, 1 - ALPHA) if (i - past.start) >= 9 else q
+        qr = cquantile(st_past, 1 - ALPHA) if len(past) >= 9 else q
         lo["RECAL"][i], hi["RECAL"][i] = p_t[i] - qr * sig_t[i], p_t[i] + qr * sig_t[i]
     for k in lo:
         add(k, pp[k], lo[k], hi[k])
     cap_t = Tt.cap_kwh.to_numpy()
     for k, corr, aci in (("PROP", True, True), ("PROP_noACI", True, False), ("PROP_noCorr", False, True)):
-        add(k, *prop_layer(p_t, y, cap_t, s_cal, corr, aci))
+        add(k, *prop_layer(p_t, y_ev, cap_t, s_cal, corr, aci))
 
     # B1 and B1+ (stacking + normalised split conformal, source calibrated)
-    for nm, feats in (("B1_stacking_A1feats", FA1), ("B1plus_stacking_ourfeats", FE)):
+    for nm, feats in (("B1_stacking_A1feats", FA1), ("B1plus_stacking_ourfeats", FE)) if "--no-stack" not in sys.argv else ():
         f = fit_a1(S_fit, feats)
         pc_, sc_ = f(S_q)
         qn = cquantile(np.abs(S_q.dsoc.to_numpy() - pc_) / sc_, 1 - ALPHA)
@@ -448,7 +465,7 @@ def run_fold(target):
         pb_cal[va] = np.sort(qv, 1)[:, 1] * 100 / Sv.cap_kwh.to_numpy()
     sb_cal = np.abs(S_all.dsoc.to_numpy() - pb_cal) / (OFF + np.abs(pb_cal))
     for k, corr in (("B3+PROPcal", True), ("B3+PROPcal_noCorr", False)):
-        rs = [prop_layer(oo[:, 1], y, cap_t, sb_cal, corr, True) for oo in outs]
+        rs = [prop_layer(oo[:, 1], y_ev, cap_t, sb_cal, corr, True) for oo in outs]
         ms = [metrics(y, *r_) for r_ in rs]
         res[k] = {kk: float(np.mean([m[kk] for m in ms])) for kk in ms[0]}
         curves[k] = trip_curve(y, *rs[0])
@@ -460,7 +477,8 @@ if __name__ == "__main__":
     tag = ("_quick" if QUICK else "") + ("" if INPUTS == "L0" else f"_{INPUTS}")
     part = f"{OUT}/partial{tag}"
     os.makedirs(part, exist_ok=True)
-    for tgt in PLATFORMS:                                                    # resumable: one file per platform
+    only = next((a.split("=")[1] for a in sys.argv if a.startswith("--only=")), None)     # one type per process
+    for tgt in PLATFORMS if not only else [only]:                            # resumable: one file per platform
         f = f"{part}/{tgt}.json"
         if os.path.exists(f):
             print(f"{tgt}: already done, skipping", flush=True)
@@ -472,6 +490,7 @@ if __name__ == "__main__":
         print(pd.DataFrame(r).T[["mae", "picp", "mpiw", "winkler", "upper_miss"]].round(3).to_string(), flush=True)
         del r, c, meta
         gc.collect()
+    if only: sys.exit()
     allres, allcurves = {}, {}
     for tgt in PLATFORMS:
         d = json.load(open(f"{part}/{tgt}.json"))

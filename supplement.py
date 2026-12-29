@@ -2,7 +2,7 @@
 limits of 5 % and 10 %, federated decision measures, earned margin against TCQR with intervals, nine test cars, settings
 chosen without the tested type. No new forecasts. python supplement.py"""
 import sys, os, json, itertools; sys.argv = sys.argv[:1] + ["--inputs=L1"]
-import numpy as np, pandas as pd, certificate as K, earned as Q, experiment as E
+import numpy as np, pandas as pd, certificate as K, earned as Q, experiment as E, events
 from earned_eval import SET
 DEV = ["PHEV_2.0L", "PHEV_1.4L", "Leaf_EV", "PHEV_1.5L", "PHEV_1.8L", "BMW_i3"]; g = K.load("L1"); C = lambda x: np.clip(x, -10, 100)
 
@@ -27,14 +27,14 @@ print("FEDERATED\n", macro(R, "m").to_string())
 R = []
 for e in ("05", "10"):
     for p in DEV:
-        r = np.load(f"results/rev_eng{e}/ext_partial_L1/{p}_raw.npz", allow_pickle=True); y = r["y"]
+        r = np.load(f"results/rev_eng{e}/ext_partial_L1/{p}_raw.npz", allow_pickle=True); y = events.Stream(r["y"], r["order"], r["ended"])
         for s in range(3): o = r[f"o_{s}"]; R.append(dict(eng=e, platform=p, seed=s, **row(y, *g["calib"](o[:, 0], o[:, 2], y, r["src_lo"], r["src_hi"]))))
 print("ENGINE LIMIT, TCQR\n", macro(R, "eng").to_string())
 
 for F in ("LightGBM-QR", "NGBoost-Normal"):
     n = {}
     for p in DEV:
-        z = np.load(f"results/families_L1_{F}_{p}.npz", allow_pickle=True)
+        z = dict(np.load(f"results/families_L1_{F}_{p}.npz", allow_pickle=True)); z["y"] = events.Stream(z["y"], z["order"], z["ended"])
         c = lambda a, b: round(float(((z["y"] >= a) & (z["y"] <= b)).mean()), 3); n[p] = (c(z["lo"], z["hi"]), K.summary(z["y"], z["lo"], z["hi"])["first"], c(z["raw_lo"], z["raw_hi"]))
     print(F, "TCQR coverage, first certificate, raw coverage", n, "certified types", sum(np.isfinite(v[1]) for v in n.values()), "means", np.mean([v[0] for v in n.values()]).round(3), np.mean([v[2] for v in n.values()]).round(3))
 

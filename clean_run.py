@@ -28,7 +28,7 @@ def dev(p):
     torch.set_num_threads(2); T = E.T; S = T[T.platform != p]; X = T[T.platform == p].sort_values("start_time").reset_index(drop=True)
     X["cap_kwh"] = E.online_capacity(X, float(np.median(E.cap.drop(p)))); X["y_e"] = X.dsoc * X.cap_kwh / 100; cfg = ast.literal_eval(json.load(open(f"results/ext_partial_L1/{p}.json"))["cfg"]); r = oof(S, cfg)
     for s in range(3): r[f"o_{s}"] = E._b3_online(*E._b3_train(S, s, *cfg[0])[:3], X, *cfg[1])
-    return p, r | dict(y=X.dsoc.to_numpy(), km=X.dist_km.to_numpy(), plan=X.dist_km.to_numpy(), veh=X.vehicle_id.to_numpy().astype(str), t=X.start_time.astype(str).to_numpy().astype(str))
+    return p, r | dict(y=X.dsoc.to_numpy(), km=X.dist_km.to_numpy(), plan=X.dist_km.to_numpy(), veh=X.vehicle_id.to_numpy().astype(str), t=X.start_time.astype(str).to_numpy().astype(str), start=X.start_time.to_numpy(), end=X.end_time.to_numpy())
 
 
 def test(s):

@@ -3,6 +3,7 @@ python certificate.py --sim | --real [--workers=4]"""
 import sys, itertools
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd
+import events
 
 DELTA, TAU, CAP = 0.05, 0.10, 99.999
 B = np.arange(1, 20) * 0.05                                # fixed grid, does not depend on tau
@@ -32,7 +33,8 @@ def upper_bound(S, T):
 
 
 def monitor(y, hi, tau=TAU):
-    """Status after each completed trip. Trips with a full-range bound are skipped (predictable)."""
+    """Status after each completed trip, in the order of the ends. Trips with a full-range bound are skipped (predictable)."""
+    o = events.events(y)[0]; y, hi = np.asarray(y)[o], np.asarray(hi)[o]
     info = hi < CAP
     miss = (y > hi) & info
     S, T = np.cumsum(miss), np.cumsum(info)
@@ -43,6 +45,7 @@ def monitor(y, hi, tau=TAU):
 
 def summary(y, lo, hi, tau=TAU):
     S, T, cert, alarm = monitor(y, hi, tau)
+    o = events.events(y)[0]; y, lo, hi = (np.asarray(z)[o] for z in (y, lo, hi))
     f = np.where(cert)[0]
     k = f[0] + 1 if len(f) else np.inf
     out = dict(n=len(y), first=k, held=np.nan, miss_after=np.nan, n_after=0, width_at=np.nan, end_cert=bool(cert[-1]),
@@ -59,7 +62,7 @@ def summary(y, lo, hi, tau=TAU):
 # ---------------------------------------------------------------- real streams
 def load(level):
     argv, sys.argv = sys.argv, ["x", f"--inputs={level}"]
-    g = {}
+    g = {"events": events}
     exec(open("posthoc.py", encoding="utf-8").read().split("# ------------------------------------------------------------------ E6/E7")[0], g)
     r = open("revision.py", encoding="utf-8").read()
     exec("import numpy as np, pandas as pd\n" + r[r.index("R_RES = 10.0"):r.index("# ------------------------------------------------------------------ methods on")], g)

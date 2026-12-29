@@ -1,4 +1,4 @@
-"""PROTOCOL.md, Extensions XXIII, points 1 and 2: the smallest certified margin (Trakas et al., arXiv:2610.23746) against the earned margin, and the certificate that counts every open trip as a miss.
+"""PROTOCOL.md, Extensions XXIII, points 1 and 2: a simplified form of the smallest certified margin (Trakas et al., arXiv:2610.23746; without their check for a later rise of the risk, whose constants are not known here) against the earned margin, and the certificate that counts every open trip as a miss.
 python smallest_margin.py --inputs=L1   ->  results/margin/{runs,curve}.csv (saved forecasts; nothing is trained)"""
 import glob, os, time
 from concurrent.futures import ProcessPoolExecutor

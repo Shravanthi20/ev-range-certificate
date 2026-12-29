@@ -5,7 +5,7 @@ python earned.py --dev"""
 import sys, itertools
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd
-import certificate as K
+import certificate as K, events
 LOG = np.log(1 / K.DELTA)
 M0, W = 20, 200
 
@@ -29,18 +29,20 @@ def quantile(src, m, tgt, level, open_top):
 
 def earned(hi_b, y, src, H=None, a_min=0.02, a_max=0.08, need=2, fixed=None, guard=None, veh=None, open_top=True):
     """Upper bounds. fixed: constant level (baseline). guard: (c, on, off) CUSUM on recent misses -> cautious level."""
-    n = len(y); hi = np.zeros(n); lev = np.zeros(n); e = y - hi_b; S = T = 0; G = {}; state = {}
-    for i in range(n):
-        v = veh[i] if veh is not None else 0
+    n = len(y); hi = np.zeros(n); lev = np.zeros(n); S = T = 0; G = {}; state = {}; order, ended = events.events(y); y = np.asarray(y); e = y - hi_b; done = 0
+    for i in range(n + 1):
+        for j in order[done:ended[i] if i < n else n]:                                    # trips that have ended when trip i leaves
+            if hi[j] < K.CAP:
+                x = y[j] > hi[j]; T += 1; S += x
+                if guard is not None:
+                    c, on, off = guard; u = veh[j] if veh is not None else 0
+                    G[u] = max(0.0, G.get(u, 0.0) + np.log1p(c * x) - np.log1p(c * K.TAU))
+                    state[u] = G[u] >= on if not state.get(u, False) else G[u] > off
+        if i == n: break
+        done = ended[i]; v = veh[i] if veh is not None else 0
         a = fixed if fixed is not None else a_min + (a_max - a_min) * min(max(H[S, T], 0) / need, 1)
         if guard is not None and state.get(v, False): a = min(a, a_min)
-        hi[i] = np.clip(hi_b[i] + quantile(src, M0, e[max(0, i - W):i], 1 - a, open_top), -10, 100); lev[i] = a
-        if hi[i] < K.CAP:
-            x = y[i] > hi[i]; T += 1; S += x
-            if guard is not None:
-                c, on, off = guard
-                G[v] = max(0.0, G.get(v, 0.0) + np.log1p(c * x) - np.log1p(c * K.TAU))
-                state[v] = G[v] >= on if not state.get(v, False) else G[v] > off
+        hi[i] = np.clip(hi_b[i] + quantile(src, M0, e[order[max(0, done - W):done]], 1 - a, open_top), -10, 100); lev[i] = a
     return hi, lev
 
 

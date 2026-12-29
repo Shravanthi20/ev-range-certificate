@@ -5,6 +5,7 @@ import numpy as np, pandas as pd, torch
 from folds import GroupKFold
 from sklearn.preprocessing import StandardScaler
 import experiment as E
+import events
 
 ALPHA, M0, W, GAMMA = E.ALPHA, E.M0, E.W, E.GAMMA
 SEEDS = (0, 1, 2)
@@ -39,7 +40,9 @@ def tcqr_group(lo_b, hi_b, y, src_lo, src_hi, g_src, g_tgt):
     lo, hi = np.zeros(n), np.zeros(n)
     a_lo, a_hi = {g: ALPHA / 2 for g in range(3)}, {g: ALPHA / 2 for g in range(3)}
     hist = {g: [] for g in range(3)}
-    for i in range(n):
+    order, k = events.events(y); y = np.asarray(y)
+
+    def depart(i):
         g = int(g_tgt[i])
         past = hist[g][-W:]
         t_lo, t_hi = lo_b[past] - y[past], y[past] - hi_b[past]
@@ -49,9 +52,13 @@ def tcqr_group(lo_b, hi_b, y, src_lo, src_hi, g_src, g_tgt):
         cl = min(_level_q(src_lo[ss], t_lo, a_lo[g]), 1e3)
         ch = min(_level_q(src_hi[ss], t_hi, a_hi[g]), 1e3)
         lo[i], hi[i] = lo_b[i] - cl, hi_b[i] + ch
+
+    def arrive(i):
+        g = int(g_tgt[i])
         a_hi[g] += GAMMA * (ALPHA / 2 - float(y[i] > hi[i]))
         a_lo[g] += GAMMA * (ALPHA / 2 - float(y[i] < lo[i]))
         hist[g].append(i)
+    events.replay(order, k, depart, arrive)
     return lo, hi
 
 
@@ -63,8 +70,17 @@ def tcqr(lo_b, hi_b, y, src_lo, src_hi, two_tail=True):
     a_lo = a_hi = ALPHA / 2
     a = ALPHA
     src_max = np.maximum(src_lo, src_hi)
+    order, k = events.events(y); y = np.asarray(y)
+    done = 0
     for i in range(n):
-        past = slice(max(0, i - W), i)
+        for j in order[done:k[i]]:                                             # outcomes known at this departure
+            if two_tail:
+                a_hi += GAMMA * (ALPHA / 2 - float(y[j] > hi[j]))
+                a_lo += GAMMA * (ALPHA / 2 - float(y[j] < lo[j]))
+            else:
+                a += GAMMA * (ALPHA - float(not lo[j] <= y[j] <= hi[j]))
+        done = k[i]
+        past = order[max(0, done - W):done]
         t_lo, t_hi = lo_b[past] - y[past], y[past] - hi_b[past]
         if two_tail:
             c_lo[i] = _level_q(src_lo, t_lo, a_lo)
@@ -73,11 +89,6 @@ def tcqr(lo_b, hi_b, y, src_lo, src_hi, two_tail=True):
             c_lo[i] = c_hi[i] = _wq(src_max, np.maximum(t_lo, t_hi), 1 - a)
         c_lo[i], c_hi[i] = min(c_lo[i], 1e3), min(c_hi[i], 1e3)
         lo[i], hi[i] = lo_b[i] - c_lo[i], hi_b[i] + c_hi[i]
-        if two_tail:
-            a_hi += GAMMA * (ALPHA / 2 - float(y[i] > hi[i]))
-            a_lo += GAMMA * (ALPHA / 2 - float(y[i] < lo[i]))
-        else:
-            a += GAMMA * (ALPHA - float(not lo[i] <= y[i] <= hi[i]))
     return lo, hi, c_lo, c_hi
 
 
@@ -166,7 +177,8 @@ def run(target):
     c0 = float(np.median(E.cap.drop(target)))
     Ts, s_vehicle, s_start = stressed(Tt)
     Tt, Ts = prep_target(Tt, c0), prep_target(Ts, c0)
-    y = Tt.dsoc.to_numpy()
+    ev = events.of(Tt)
+    y = events.Stream(Tt.dsoc.to_numpy(), *ev)
     cap_t = Tt.cap_kwh.to_numpy()
     cfg = E.tune_b3(S)
     LOW_LEVEL_EVENTS[0] = 0
@@ -184,7 +196,7 @@ def run(target):
                             "FL-B3", "FL-B3+TCQR", "FL-B3+TCQR-G")}
     g_src, g_tgt = band(S.oat_c), band(Tt.oat_c)
     extra = {}
-    raw = dict(y=y, y_stress=Ts.dsoc.to_numpy(), src_lo=src_lo, src_hi=src_hi, sig_src=phys_sigma(S), g_src=g_src,
+    raw = dict(y=np.asarray(y), order=ev[0], ended=ev[1], y_stress=Ts.dsoc.to_numpy(), src_lo=src_lo, src_hi=src_hi, sig_src=phys_sigma(S), g_src=g_src,
                sig_t=phys_sigma(Tt), sig_ts=phys_sigma(Ts), g_t=g_tgt, veh=Tt.vehicle_id.to_numpy().astype(str),
                soc_start=Tt.soc_start.to_numpy(), stress_vehicle=s_vehicle, stress_start=s_start)
     for sd in SEEDS:

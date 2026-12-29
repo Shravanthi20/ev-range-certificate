@@ -8,7 +8,9 @@ The numbers of the theorems are those of the article and its supplement. Everyth
 | Certificate for the size of misses | Section IV-B, "Size of the misses" | `fleet_eval.py`: `severity` | |
 | Alarm | Supplement, Section S1 | `certificate.py`: `log_alarm` | |
 | Spare misses h (8) and miss level a (9) | Section IV-C | `fleet_rule.py`: `Spare`, `level`; `fleet_core.py`: `limits`, `run`; `online_margin.py`: `spare`, `depart` | `tests/test_lookahead.py`, `tests/test_events.py` |
-| Theorem 2, release of reserve in a fleet | Section IV-C, proof in Appendix B | `fleet_rule.py`: `adversary`, `every_order`; `online_margin.py`: `Theorem2` | `tests/test_fleet_rule.py`, `tests/test_events.py` |
+| Theorem 2, release of reserve in a fleet | Section IV-C, proof in Appendix C | `fleet_rule.py`: `adversary`, `every_order`; `online_margin.py`: `Theorem2` | `tests/test_fleet_rule.py`, `tests/test_events.py` |
+| Corollary 1, risk at departure | Section IV-B, proof in Appendix B | `smallest_margin.py`: `strict`; `departure_sim.py` | `tests/test_departure.py` |
+| When an outcome is known | Sections III and V-C | `events.py`; `rwth_test.py`: `online` | `tests/test_online_order.py`, `tests/test_events.py` |
 | Theorem S1, long-run coverage of each end | Section IV-A; Supplement, Section S1 | `theory_check.py` | |
 | Propositions A to C, Corollary D | not in the article | `extensions.py`, `theory_check.py` | |
 
@@ -19,7 +21,7 @@ The numbers of the theorems are those of the article and its supplement. Everyth
 | y_t | SOC used on trip t, in percentage points (pp) |
 | β_t | upper bound on y_t, fixed at the departure |
 | x_t | 1 if trip t is a miss (y_t > β_t), otherwise 0 |
-| p_t | probability of a miss, given everything known before |
+| p_t | probability of a miss, given everything known before (completion order, see below) |
 | S, T | misses and counted trips so far; a trip with the full range as its bound is not counted |
 | p̄_T | average of p_1, ..., p_T |
 | K(S, T) or K_T(τ) | evidence that p̄_T is below τ |
@@ -31,7 +33,14 @@ The numbers of the theorems are those of the article and its supplement. Everyth
 
 A trip is *reduced* if it leaves with a > a_min, and *cautious* otherwise.
 
-# Part 1. The two theorems of the article
+## Two orders
+
+- **Departure order:** a forecast is made and a bound is issued when a trip leaves. The information at this moment is the input of this trip, all earlier departures with their bounds, and the outcomes of the trips that have ended by then. The outcome of a trip that is still under way is not part of it.
+- **Completion order:** the outcome of a trip becomes known, and is used for learning, calibration, and counting, when the trip ends. At equal times, arrivals come before departures.
+
+Theorem 1 is a statement in completion order: trip t is the t-th counted trip to end. Corollary 1 is a statement in departure order. Theorem 2 follows both kinds of events one by one and needs no probability model.
+
+# Part 1. The theorems of the article
 
 ## Theorem 1 (risk certificate)
 
@@ -46,11 +55,19 @@ For any forecaster, any upper bound computed from information available before e
 **What it does not say.** It is a statement about the average over the finished trips of a vehicle type. It does not bound the risk of one trip, of one car, or of future trips.
 
 **Proof.**
-1. Number the counted trips in the order in which they end. For b in B, let L^b_T = Π_t (1 − b)^x_t / (1 − b p_t). Since E[(1 − b)^x_t | past] = 1 − b p_t, each L^b is a nonnegative martingale that starts at 1, and so is their average L.
+1. Number the counted trips in the order in which they end. The past of trip t holds the results, inputs, and bounds of all trips that ended before it, and the identity, inputs, and bound of trip t itself; these sets are nested. So p_t is the probability of a miss given that this trip ends next, not its probability at departure. For b in B, let L^b_T = Π_t (1 − b)^x_t / (1 − b p_t). Since E[(1 − b)^x_t | past] = 1 − b p_t, each L^b is a nonnegative martingale that starts at 1, and so is their average L.
 2. By the inequality of arithmetic and geometric means, Π_t (1 − b p_t) ≤ (1 − b p̄_T)^T, hence K_T(p̄_T) ≤ L_T.
 3. Ville's inequality: P(L_T ≥ 1/δ for some T) ≤ δ. Otherwise K_T(p̄_T) < 1/δ for all T. K_T(τ) is continuous and strictly increasing in τ, so p̄_T < U_T whenever U_T < 1. ∎
 
 The count may also start again at a time that is chosen from past trips only, for example at the first certificate. The same proof holds for the later trips (supplement, Section S10).
+
+## Corollary 1 (risk at departure)
+
+Number the counted trips in the order of departure, and let p'_t be the probability of a miss on trip t given everything known at its departure and the outcomes of all trips that left earlier. With probability at least 1 − δ, the mean of p'_t over all trips that have left is at every time at most the limit U computed with every open trip counted as a miss, that is with S + m misses in T + m trips.
+
+**Proof.** The proof of Theorem 1 holds in this order with the true number of misses of the departed trips, which is at most S + m. K decreases in the misses, so the limit computed with S + m is not smaller. ∎
+
+The rule of the article releases reserve only if h ≥ m + 1. Then K(S + m + 1, T + m + 1) ≥ K(S + h, T + 1) ≥ 1/δ, so this stricter certificate holds at every departure with a reduced margin, the departing trip included.
 
 ## Theorem 2 (release of reserve in a fleet)
 
@@ -82,12 +99,12 @@ With distance groups, a reduced trip needs h ≥ m + 1 in the count of the type 
 ### Setting of the calibration layer
 
 **The data stream.**
-- A target platform produces trips t = 1, 2, …, T in time order.
+- A target platform produces trips t = 1, 2, …, T, numbered in the order in which they end. At most M other trips are under way at any departure.
 - Each trip has a pre-trip input x_t and a true SOC drop y_t (percentage points).
-- After trip t, the vehicle's BMS reports y_t. No other target information is used.
+- When trip t ends, the vehicle's BMS reports y_t. A bound uses only the trips that had ended at its departure.
 
 **The base forecaster.**
-- Any quantile forecaster gives a band [ℓ̂_t, û_t]. In the article this is the online quantile network OQRNN of Zhu et al., updated after each trip.
+- Any quantile forecaster gives a band [ℓ̂_t, û_t]. In the article this is the online quantile network OQRNN of Zhu et al., updated when a trip has ended.
 - Both ℓ̂_t and û_t may depend on all data before trip t.
 
 **Exceedance scores, one per tail.**
@@ -102,7 +119,7 @@ With distance groups, a reduced trip needs h ≥ m + 1 in the count of the type 
 **The calibration quantile.**
 For a level τ, Q_t(τ) is the weighted τ-quantile of the multiset
 
-  {source scores} ∪ {e_s : max(1, t−W) ≤ s < t} ∪ {+∞},
+  {source scores} ∪ {the last W scores of trips that have ended} ∪ {+∞},
 
 where the +∞ point carries the weight of the test point (1). In words: the source scores, the last W target scores, and one extra point at +∞ that stands in for the trip being predicted.
 
@@ -128,26 +145,29 @@ where the +∞ point carries the weight of the test point (1). In words: the sou
 
 For any sequence (x_t, y_t), whether shifted, drifting or even adversarial, any base forecaster, any source scores, and any m0, W ≥ 0, the following holds for each tail k and every horizon T ≥ 1:
 
-  | (1/T) Σ_{t=1..T} err^k_t − α_k |  ≤  (max(α_k, 1 − α_k) + γ) / (γ T).
+  | (1/T) Σ_{t=1..T} err^k_t − α_k |  ≤  (max(α_k, 1 − α_k) + (M + 1) γ) / (γ T).
 
 **Proof.** This follows the argument of Gibbs & Candès (2021, Prop. 4.1), applied to each tail separately.
 
-*Step 1: a^k_t stays in [−γ, 1 + γ] for all t.* Use induction. Suppose a^k_t ∈ [−γ, 1 + γ].
-- If a^k_t ≤ 0, then c^k_t = +∞, so err^k_t = 0 and a^k_{t+1} = a^k_t + γα_k ∈ [−γ, γ].
-- If a^k_t ≥ 1, then c^k_t = −∞, so err^k_t = 1 and a^k_{t+1} = a^k_t − γ(1 − α_k) ∈ [1 − γ, 1 + γ].
-- If 0 < a^k_t < 1, then a^k_{t+1} differs from a^k_t by at most γ·max(α_k, 1 − α_k) ≤ γ, so it stays in [−γ, 1 + γ].
+*Step 1: the level a^k_t before the t-th arrival stays in [−(M+1)γ, 1 + (M+1)γ].*
+- A trip that departs while the level is at most 0 has c^k = +∞, so it is not missed at this end.
+- Once the level has fallen to 0 or below, only trips that departed before can lower it further. These are at most M + 1 trips, including the one that ends at the crossing, and each lowers it by at most γ. So the level does not fall below −(M+1)γ.
+- A trip that departs while the level is at least 1 has c^k = −∞ and counts as a miss. In the same way, the level does not rise above 1 + (M+1)γ.
+- Without overlapping trips, M = 0, and this is the known range [−γ, 1 + γ].
 
 *Step 2: telescope.* Summing the update gives
 
   a^k_{T+1} − a^k_1 = γ Σ_t (α_k − err^k_t).
 
-So | Σ_t (err^k_t − α_k) | = |a^k_{T+1} − a^k_1| / γ. Because a^k_1 = α_k and a^k_{T+1} ∈ [−γ, 1 + γ], the right side is at most (max(α_k, 1 − α_k) + γ) / γ. Divide by T. ∎
+So | Σ_t (err^k_t − α_k) | = |a^k_{T+1} − a^k_1| / γ. Because a^k_1 = α_k and a^k_{T+1} ∈ [−(M+1)γ, 1 + (M+1)γ], the right side is at most (max(α_k, 1 − α_k) + (M+1)γ) / γ. Divide by T. ∎
 
 The bound does not depend on the quantile function Q. Q only has to be well defined, which the weighted quantile with the +∞ test mass is. This is why the guarantee survives the platform shift that breaks split, weighted and Mondrian conformal methods.
 
-The bound is loose for short records: with α_k = 0.05 and γ = 0.01 it is 96/T, which is 0.11 after 860 trips and more than 1 below 96 trips. This theorem concerns TCQR and the other calibrators. The upper end of the earned margin does not use this update; its risk statement is Theorem 1.
+The bound is loose for short records: without overlapping trips, α_k = 0.05, and γ = 0.01 it is 96/T, which is 0.11 after 860 trips and more than 1 below 96 trips. This theorem concerns TCQR and the other calibrators. The upper end of the earned margin does not use this update; its risk statement is Theorem 1.
 
 # Part 3. Additional results, not in the article
+
+Propositions A to C and Corollary D are stated for trips that do not overlap (M = 0).
 
 These statements belong to variants that were tried during development. No number and no claim of the article depends on them.
 

@@ -11,7 +11,7 @@ E = TS.E; OUT = "results/etron_rehearsal/" if REH else "results/etron_test/"; CA
 
 def etron():
     d = pd.read_csv("results/etron_trips_raw.csv", parse_dates=["start", "end"]).sort_values("start"); r = np.random.default_rng(36); n = len(d); a, b = r.normal(0, .05, n), r.normal(0, .20, n); h = d.start.dt.hour + d.start.dt.minute / 60; y = d.start.dt.dayofyear
-    D = pd.DataFrame(dict(platform="Audi_e-tron", vehicle_id=d.vehicle, start_time=d.start, dsoc=d.dsoc, true_km=d.km, dist_km=d.km * np.exp(a), eta_min=d["min"] * np.exp(b), elev_gain_m=0., elev_loss_m=0., soc_start=d.soc0, oat_c=float(E.T.oat_c.median()),
+    D = pd.DataFrame(dict(platform="Audi_e-tron", vehicle_id=d.vehicle, start_time=d.start, end_time=d.end, dsoc=d.dsoc, true_km=d.km, dist_km=d.km * np.exp(a), eta_min=d["min"] * np.exp(b), elev_gain_m=0., elev_loss_m=0., soc_start=d.soc0, oat_c=float(E.T.oat_c.median()),
         hour_s=np.sin(2*np.pi*h/24), hour_c=np.cos(2*np.pi*h/24), doy_s=np.sin(2*np.pi*y/365), doy_c=np.cos(2*np.pi*y/365), is_phev=0, mass_kg=2560., cap_kwh=CAP))[d.ok.to_numpy()].reset_index(drop=True)
     if REH: q = np.random.default_rng(1); D = D.iloc[::5].reset_index(drop=True); D["dsoc"] = np.clip(.25 * D.dist_km * np.exp(q.normal(0, .25, len(D))), -10, 100)
     D["plan_speed"] = D.dist_km / (D.eta_min / 60); D["e_phys"] = E.physics_kwh(D); D["y_e"] = D.dsoc * D.cap_kwh / 100; return D

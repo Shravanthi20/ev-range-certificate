@@ -1,19 +1,19 @@
 FEDERATED
            cover  first20    miss  severe  shortfall    over    width  winkler  full20  nobound   worst
 m                                                                                                     
-FL       0.8429   0.7306  0.0814  0.0104     0.1811  5.5593  10.4473  16.4003  0.0000   0.0001  0.7969
-FL+TCQR  0.9099   0.9250  0.0452  0.0018     0.0688  7.8923  14.0750  16.6192  7.3333   0.0067  0.8992
-OQRNN    0.8183   0.6833  0.1001  0.0215     0.2897  5.0335   9.6870  17.9623  0.0000   0.0004  0.6398
-TCQR     0.9087   0.9306  0.0441  0.0012     0.0699  7.7477  13.7605  16.2918  7.0000   0.0070  0.8969
+FL       0.8407   0.7222  0.0837  0.0106     0.1924  5.4888  10.3033  16.5404  0.0000   0.0001  0.7739
+FL+TCQR  0.9099   0.9222  0.0441  0.0017     0.0659  7.8903  14.0412  16.4750  7.3333   0.0067  0.8981
+OQRNN    0.8046   0.6694  0.1109  0.0260     0.3572  4.9194   9.4623  19.5377  0.0000   0.0004  0.5556
+TCQR     0.9104   0.9306  0.0436  0.0011     0.0671  7.7382  13.6663  16.3240  7.0000   0.0070  0.8973
 ENGINE LIMIT, TCQR
        cover  first20    miss  severe  shortfall    over    width  winkler  full20  nobound   worst
 eng                                                                                               
-05   0.9100   0.9333  0.0431  0.0031     0.0762  8.0164  13.9771  16.8190     7.0   0.0069  0.8969
-10   0.9099   0.9278  0.0436  0.0030     0.0693  8.1413  14.5376  17.3886     7.0   0.0066  0.8988
+05   0.9099   0.9278  0.0431  0.0031     0.0734  8.0111  14.0201  16.8231     7.0   0.0069  0.8961
+10   0.9091   0.9250  0.0442  0.0019     0.0673  8.1840  14.5121  17.1412     7.0   0.0066  0.8988
 LightGBM-QR TCQR coverage, first certificate, raw coverage {'PHEV_2.0L': (0.9, 124, 0.859), 'PHEV_1.4L': (0.898, 167, 0.579), 'Leaf_EV': (0.891, 211, 0.68), 'PHEV_1.5L': (0.913, 45, 0.793), 'PHEV_1.8L': (0.92, inf, 0.621), 'BMW_i3': (0.926, inf, 0.618)} certified types 4 means 0.908 0.692
-NGBoost-Normal TCQR coverage, first certificate, raw coverage {'PHEV_2.0L': (0.901, 215, 0.65), 'PHEV_1.4L': (0.899, 136, 0.496), 'Leaf_EV': (0.897, 45, 0.606), 'PHEV_1.5L': (0.924, 45, 0.761), 'PHEV_1.8L': (0.897, inf, 0.494), 'BMW_i3': (0.882, inf, 0.397)} certified types 4 means 0.9 0.567
+NGBoost-Normal TCQR coverage, first certificate, raw coverage {'PHEV_2.0L': (0.901, 215, 0.65), 'PHEV_1.4L': (0.899, 152, 0.496), 'Leaf_EV': (0.897, 45, 0.606), 'PHEV_1.5L': (0.924, 45, 0.761), 'PHEV_1.8L': (0.897, inf, 0.494), 'BMW_i3': (0.882, inf, 0.397)} certified types 4 means 0.9 0.567
 EARNED - TCQR: reserve, miss rate
-development (array([0.052, 0.003]), [[-0.696, 0.562], [-0.003, 0.009]])
+development (array([-0.04 ,  0.003]), [[-0.776, 0.459], [-0.002, 0.01]])
 ID.3 and Born (array([-0.19 ,  0.015]), [[-0.267, -0.099], [0.01, 0.021]]) pooled (array([-0.211,  0.016]), [[-0.291, -0.114], [0.01, 0.021]])
 VW_ID3 (array([-0.35 ,  0.017]), [[-0.434, -0.258], [0.009, 0.025]])
 CUPRA_Born (array([-0.03 ,  0.014]), [[-0.15, 0.119], [0.005, 0.023]])
@@ -24,12 +24,12 @@ NINE CARS earned - Constant 0.02: cover -0.039 CI [-0.048 -0.028] better/worse 0
 NINE CARS earned - Constant 0.02: miss +0.039 CI [0.028 0.048] better/worse 8/0 p 0.0078
 NINE CARS earned - Constant 0.02: over -1.052 CI [-1.599 -0.596] better/worse 0/9 p 0.0039
 27 settings
-chosen on all six: earned 0.02/0.08/4 {'earned 0.02/0.08/4': {'cert_share': 0.5312, 'over': 7.7999}, 'earned 0.02/0.1/4': {'cert_share': 0.5309, 'over': 7.7659}, 'earned 0.02/0.08/2': {'cert_share': 0.523, 'over': 7.7827}, 'earned 0.02/0.1/2': {'cert_share': 0.5213, 'over': 7.7838}}
+chosen on all six: earned 0.02/0.08/4 {'earned 0.02/0.08/4': {'cert_share': 0.5225, 'over': 7.6979}, 'earned 0.02/0.1/4': {'cert_share': 0.5225, 'over': 7.672}, 'earned 0.02/0.08/2': {'cert_share': 0.5165, 'over': 7.6781}, 'earned 0.02/0.1/2': {'cert_share': 0.5147, 'over': 7.6798}}
            p             setting   cert  cert_tcqr    over  over_tcqr
-0  PHEV_2.0L  earned 0.03/0.05/4  0.833      0.871   9.181      9.111
-1  PHEV_1.4L  earned 0.03/0.05/4  0.829      0.817   6.069      5.806
-2    Leaf_EV  earned 0.03/0.05/4  0.750      0.589   3.590      3.588
-3  PHEV_1.5L  earned 0.02/0.08/4  0.652      0.011   3.162      2.845
-4  PHEV_1.8L  earned 0.03/0.08/4  0.023      0.149  19.353     20.610
-5     BMW_i3  earned 0.02/0.08/4  0.000      0.000   4.900      4.525
-SETTINGS WITHOUT THE TESTED TYPE {'cert': 0.515, 'cert_tcqr': 0.406, 'over': 7.709, 'over_tcqr': 7.748}
+0  PHEV_2.0L  earned 0.02/0.08/4  0.841      0.871   8.883      9.105
+1  PHEV_1.4L  earned 0.02/0.08/4  0.850      0.817   5.677      5.808
+2    Leaf_EV  earned 0.02/0.08/4  0.827      0.603   3.557      3.595
+3  PHEV_1.5L  earned 0.02/0.08/4  0.605      0.016   3.340      2.955
+4  PHEV_1.8L  earned 0.03/0.08/4  0.011      0.149  19.075     20.380
+5     BMW_i3  earned 0.02/0.08/4  0.000      0.000   4.886      4.585
+SETTINGS WITHOUT THE TESTED TYPE {'cert': 0.523, 'cert_tcqr': 0.409, 'over': 7.57, 'over_tcqr': 7.738}

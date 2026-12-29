@@ -16,37 +16,42 @@ def _tan(x):
     return np.inf if x >= np.pi / 2 else (-np.inf if x <= -np.pi / 2 else np.tan(x))
 
 
-def pid_tail(e, a, lr, q1, src_range, csat=5.0, ki=10.0, burn=50):
+def pid_tail(e, a, lr, q1, src_range, ev, csat=5.0, ki=10.0, burn=50):
     """Angelopoulos, Candes & Tibshirani (2023), reference code `quantile_integrator_log`, no scorecaster.
-    e: signed scores of this tail in trip order; a: target miss rate of the tail; returns q_t used at trip t."""
-    n = len(e)
-    q, qt = np.zeros(n), np.zeros(n)
-    q[0] = qt[0] = q1
-    miss = 0.0
-    for t in range(n):
+    e: signed scores of this tail; ev: events (order of the arrivals, trips ended at each departure); a: target miss rate of the tail; returns q_t used at trip t."""
+    q = np.zeros(len(e))
+    now = qt = q1
+    miss, seen = 0.0, []
+
+    def depart(t):
+        q[t] = now
+
+    def arrive(t):
+        nonlocal now, qt, miss
         m = float(e[t] > q[t])
         miss += m
-        win = e[max(t + 1 - burn, 0):t + 1]
+        seen.append(e[t])
+        win = np.array(seen[-burn:])
         rng_ = (win.max() - win.min()) if len(win) >= 2 else src_range
         grad = a if not m else -(1 - a)
-        if t < n - 1:
-            qt[t + 1] = qt[t] - lr * rng_ * grad
-            k = t + 1                                     # number of observed trips
-            integ = ki * _tan((miss - k * a) * np.log(k + 1) / (csat * (k + 1)))
-            q[t + 1] = qt[t + 1] + integ
+        qt = qt - lr * rng_ * grad
+        k = len(seen)                                     # number of observed trips
+        now = qt + ki * _tan((miss - k * a) * np.log(k + 1) / (csat * (k + 1)))
+    events.replay(*ev, depart, arrive)
     return q
 
 
 def pid(r, sd, y, lr, warm):
     o = r[f"o_{sd}"]
     lo_b, hi_b = o[:, 0], o[:, 2]
+    ev = events.events(y); y = np.asarray(y)
     e_lo, e_hi = lo_b - y, y - hi_b
     s_lo, s_hi = r["src_lo"], r["src_hi"]
     a = ALPHA / 2
     q1l = np.quantile(s_lo, 1 - a) if warm else 0.0
     q1h = np.quantile(s_hi, 1 - a) if warm else 0.0
-    ql = pid_tail(e_lo, a, lr, q1l, np.ptp(s_lo))
-    qh = pid_tail(e_hi, a, lr, q1h, np.ptp(s_hi))
+    ql = pid_tail(e_lo, a, lr, q1l, np.ptp(s_lo), ev)
+    qh = pid_tail(e_hi, a, lr, q1h, np.ptp(s_hi), ev)
     lo = np.clip(np.nan_to_num(lo_b - ql, neginf=-10, posinf=100), -10, 100)
     hi = np.clip(np.nan_to_num(hi_b + qh, neginf=-10, posinf=100), -10, 100)
     return lo, hi

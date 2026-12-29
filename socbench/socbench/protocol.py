@@ -3,9 +3,11 @@ forecasts with prediction intervals.
 
 A method implements three calls:
     fit(source: pd.DataFrame)                          -> None   (labelled source-platform trips)
-    predict(trip: pd.Series) -> (lo, point, hi)        dSOC in percentage points, BEFORE the trip
-    update(trip: pd.Series, y: float, energy_kwh: float) -> None   (what the BMS reports AFTER the trip)
-The evaluator never shows a method a label before the corresponding prediction has been recorded.
+    predict(trip: pd.Series) -> (lo, point, hi)        dSOC in percentage points, at the DEPARTURE of the trip
+    update(trip: pd.Series, y: float, energy_kwh: float) -> None   (what the BMS reports at its ARRIVAL)
+The evaluator works in event time: before a prediction, all trips that have ended by then are passed to update(), in the
+order of their ends (recorded start plus recorded duration; arrivals first at equal times). Trips overlap, so an update
+need not belong to the last prediction; trip.name identifies the trip in both calls.
 """
 from __future__ import annotations
 import numpy as np
@@ -79,15 +81,23 @@ def evaluate(method_factory, T: pd.DataFrame, feature_names=FEATURES) -> dict:
         c0 = float(np.median(cap))
         m = method_factory()
         m.fit(S)
-        e_hist, d_hist, rows = [], [], []
-        for _, trip in Tt.iterrows():
+        e_hist, d_hist, rows, waiting = [], [], [], []
+
+        def arrivals(now):                                                       # labels of the trips that have ended
+            waiting.sort(key=lambda w: w[:2])
+            while waiting and (now is None or waiting[0][0] <= now):
+                _, _, x, y, e = waiting.pop(0)
+                m.update(x, y, e)
+                e_hist.append(e); d_hist.append(y)
+        for i, trip in Tt.iterrows():
+            arrivals(trip.start_time)
             x = trip.drop(labels=[c for c in LABELS if c in trip.index])          # labels hidden
             x["cap_kwh"] = online_capacity(np.array(e_hist), np.array(d_hist), c0)
             lo, pt, hi = m.predict(x)
             y, e = float(trip.dsoc), float(trip.batt_energy_kwh)
             rows.append(dict(lo=lo, point=pt, hi=hi, y=y, block=trip.block, oat_c=trip.oat_c,
                              dist_km=trip.dist_km, soc_start=trip.soc_start))
-            m.update(x, y, e)                                                    # label revealed after
-            e_hist.append(e); d_hist.append(y)
+            waiting.append((trip.start_time + pd.Timedelta(minutes=float(trip.duration_min)), i, x, y, e))
+        arrivals(None)
         out[target] = pd.DataFrame(rows)
     return out

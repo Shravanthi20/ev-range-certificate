@@ -93,7 +93,7 @@ import rwth_test as RT
 def fleet_runs(r):
     e, k = RT.ended(r["start"], r["end"]); f = lambda m: RT.bounds(r, 0, m)[1][e]; return f("OQRNN"), f("TCQR"), f("Earned"), None
 for a, (p, r) in zip([ax[0, i] for i in range(6)] + list(ax[1]), (D | {p: dict(np.load(f"{d}{p}.npz")) for p, d in NEW.items()}).items()):
-    y = r["y"][ends(r)]; R, T, E, _ = fleet_runs(r) if "end" in r else runs(r)
+    y = r["y"] if hasattr(r["y"], "ev") else r["y"][ends(r)]; R, T, E, _ = fleet_runs(r) if "end" in r else runs(r)
     for nm, h, c, ls in (("OQRNN (baseline)", R, ORANGE, ":"), ("TCQR", T, GREEN, "--"), ("Earned margin", E, BLUE, "-")):
         S_, N, cert, _ = K.monitor(y, h); U = 100 * K.upper_bound(S_, N); a.plot(np.arange(1, len(y) + 1), U, color=c, ls=ls, lw=1.5, label=nm)
     if cert.any(): k = cert.argmax(); a.plot(k + 1, U[k], "o", color=BLUE, ms=6, mec="white", mew=1.2, zorder=5)

@@ -14,7 +14,7 @@ When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle 
 git clone https://github.com/Shravanthi20/ev-range-certificate.git
 cd ev-range-certificate
 pip install -r requirements.txt      # Python 3.11
-python -m pytest tests -v            # 79 tests, about 15 seconds
+python -m pytest tests -v            # 87 tests, about 20 seconds
 python demo.py
 python online_margin.py              # the rule as an event-driven program, against the program of the paper
 ```
@@ -77,6 +77,8 @@ The gain is above zero in all 116 records and smaller than in the Audi fleets. F
 
 **Withdrawn study.** An earlier version contained a study of 79 cars from public charging records. The source contains altered copies: 205 pairs of files hold the same charges, shifted by whole days and with changed odometer values, partly under another battery type (`drives_copies.py`). The study is withdrawn. Its old results are kept in `reported_results/drives_test` and `reported_results/withdrawn_79_cars` for the record and must not be used.
 
+**Outcomes are used from the arrival on** (`events.py`, `PROTOCOL.md`, Extensions XXIV). In the first version of the development runs, the network, the capacity estimate, and the calibrators learned from a trip before the next departure even if it had not ended. This concerned 37 of 2475 departures. The programs are corrected, the settings were chosen again (`dev_rerun.py`), and the development results were computed again. The order alone changes the coverage of the baseline from 0.818 to 0.817 and of TCQR by less than 0.001. With the settings chosen again on the corrected trips, the baseline covers 0.805 and TCQR 0.910. The tests on the seven types and the fleets already waited for the end of each trip and are unchanged. The rows with LightGBM and NGBoost were run again too and hardly change. The stacking rows in `lopo_macro*.csv` and the files `upgrades_L1.md` and `xai_*.csv` still come from the first version.
+
 **Corrected data.** 13 of the 2478 development trips had recording errors (a missing SOC stored as 0, or charging inside the log). `experiment.py` repairs ten and leaves out three. The first four vehicle types were first tested with the uncorrected data; these results are in `reported_results_first_run/`, and `SOC_UNCORRECTED=1` reproduces them. The results of the paper are in `reported_results/`.
 
 ## Further checks (`reported_results/robust`)
@@ -84,7 +86,7 @@ The gain is above zero in all 116 records and smaller than in the Audi fleets. F
 - **Other risk limits** (`limits.csv`): median first certificate in Audi fleets of 30 cars after 243, 85 and 29 trips for limits of 0.05, 0.10 and 0.15.
 - **Errors of the planned route** (`route.csv`): the data hold driven routes; planned distance and duration are driven values with simulated errors, and **no navigation system was connected**. In ten cases with other errors, every run was certified and the average miss rate stayed at 0.063 to 0.066. On trips on which the driver leaves the route, however, 22 to 29 % are missed. The bound has to be computed again when the route changes.
 - **Routes of a route planner** (`reported_results/route`): for 2335 eVED trips, the only ones with positions, the fastest route on the OpenStreetMap roads of May 2018 was computed. Driven over planned distance has a spread of 0.048 (0.05 was assumed), the duration 0.32 (0.20 was assumed), and 4 % of the trips were driven more than 1.5 times the planned distance. With these errors all 21 runs on the seven types are still certified, but the reserve rises from 3.5 to 9.0 points, and the trips with large deviations are missed often (16 to 73 %). On 57 trips with routes planned beforehand (DEVRT), no trip exceeded its bound; that is too few for a certificate.
-- **Smallest certified margin** (`reported_results/margin`): the rule of Trakas et al. (arXiv:2610.23746) on the same forecasts. As published, its certificate is valid on 0.65 of the trips of the seven types (earned margin 0.91), and in 6 of 21 runs more than 10 % of the later trips are missed. If a margin must stay certified, the rule comes close (0.88, 5 % more reserve) and misses fewer trips. The same program checks the certificate at departure (Corollary 1), which counts every open trip as a miss.
+- **Smallest certified margin** (`reported_results/margin`): a simplified form of the rule of Trakas et al. (arXiv:2610.23746) on the same forecasts. Their check that the risk has not risen since the test needs constants that are not known here and is left out. If a margin stays in use once it has passed, the certificate is valid on 0.65 of the trips of the seven types (earned margin 0.91), and in 6 of 21 runs more than 10 % of the later trips are missed. If a margin must be certified at each departure, the rule comes close (0.88, 5 % more reserve) and misses fewer trips. The same program checks the certificate at departure (Corollary 1), which counts every open trip as a miss.
 - **Repeated runs** (`repeat_check_*.txt`, `online_margin.txt`, `tests.txt`): networks trained again give the saved forecasts exactly.
 
 ## Data
@@ -116,6 +118,9 @@ python tum_trips.py <folder with the TUM .parquet files> results/tum_trips_raw.c
 python zoe_trips.py <folder with the two Zoe .csv files> results/zoe_trips_raw.csv
 
 # 2. Development platforms (repeat with L0 and L2; for L0, run experiment.py without --inputs)
+# Forecasts are made at departures and outcomes are used from the arrival on (events.py). SOC_TRIP_ORDER=1 gives the first order, in which
+# every outcome was known at the next departure: needed only to reproduce the files of the first runs (final_test, zoe_test, tesla_test).
+python dev_rerun.py tune --inputs=L1        # settings of the online network from the training types
 python experiment.py --inputs=L1
 python extensions.py --inputs=L1
 python analyze.py --inputs=L1

@@ -45,7 +45,7 @@ python scripts/build_trips.py /path/to/datasets_root /path/to/output_dir
   - L2: stress, adding route deviation and a per-driver bias.
 - **Leakage checks** (`check_no_leakage` and the evaluator):
   - Post-trip quantities can never be inputs. These are ΔSOC, the end SOC, pack energy, the actual duration, HVAC power and the engine-on share.
-  - Labels are revealed only after each prediction is recorded.
+  - A label is revealed only when its trip has ended. Predictions are made at departures and updates at arrivals; trips of a fleet overlap, so an update need not belong to the last prediction (`trip.name` identifies the trip).
   - The target's battery capacity is estimated only from its *completed* trips, shrunk towards the median capacity of the source platforms.
 
 ## Use
