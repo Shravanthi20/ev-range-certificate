@@ -14,7 +14,7 @@ When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle 
 git clone https://github.com/Shravanthi20/ev-range-certificate.git
 cd ev-range-certificate
 pip install -r requirements.txt      # Python 3.11
-python -m pytest tests -v            # 71 tests, about 15 seconds
+python -m pytest tests -v            # 76 tests, about 15 seconds
 python demo.py
 python online_margin.py              # the rule as an event-driven program, against the program of the paper
 ```
@@ -83,6 +83,7 @@ The gain is above zero in all 116 records and smaller than in the Audi fleets. F
 - **Several tests at once** (`holm.csv`): gain and saved reserve stay significant on six of the seven types after the correction of Holm (not on the Zoe). More certified trips than CQRmix: significant on two types (Zoe, i-MiEV/iOn).
 - **Other risk limits** (`limits.csv`): median first certificate in Audi fleets of 30 cars after 243, 85 and 29 trips for limits of 0.05, 0.10 and 0.15.
 - **Errors of the planned route** (`route.csv`): the data hold driven routes; planned distance and duration are driven values with simulated errors, and **no navigation system was connected**. In ten cases with other errors, every run was certified and the average miss rate stayed at 0.063 to 0.066. On trips on which the driver leaves the route, however, 22 to 29 % are missed. The bound has to be computed again when the route changes.
+- **Routes of a route planner** (`reported_results/route`): for 2335 eVED trips, the only ones with positions, the fastest route on the OpenStreetMap roads of May 2018 was computed. Driven over planned distance has a spread of 0.048 (0.05 was assumed), the duration 0.32 (0.20 was assumed), and 4 % of the trips were driven more than 1.5 times the planned distance. With these errors all 21 runs on the seven types are still certified, but the reserve rises from 3.5 to 9.0 points, and the trips with large deviations are missed often (16 to 73 %). On 57 trips with routes planned beforehand (DEVRT), no trip exceeded its bound; that is too few for a certificate.
 - **Repeated runs** (`repeat_check_*.txt`, `online_margin.txt`, `tests.txt`): networks trained again give the saved forecasts exactly.
 
 ## Data
@@ -237,12 +238,17 @@ python fleet_check.py 10-01_2014-10,10-02_2014-10 results/leaf_fleets fleet     
 python after_certificate.py --inputs=L1                    # reserve at equal proof, trips after the first certificate (needs steps 13 to 15)
 python robust.py --inputs=L1                               # five independent types, corrected p-values, risk limits 0.05, 0.10, 0.15
 python route_errors.py --inputs=L1                         # larger and one-sided errors of the planned route; its case "main" trains again and must reproduce the forecasts
+python route_gps.py                                        # positions of the eVED trips
+python route_plan.py                                       # fastest route of each trip (road map: see DATASETS.csv, path in ROAD_MAP)
+python route_planner_test.py --inputs=L1 errors            # then: dev, seven
+python devrt_test.py --inputs=L1                           # 57 trips with routes planned beforehand
 python repeat_check.py --inputs=L1 dev                     # trains the development types again and compares with the saved forecasts (also: audi, leaf)
 python online_margin.py                                    # event-driven program against the bounds of the paper; must report differences of 0
 
 # 16. Figures of the paper (folder in FIG_OUT)
 FIG_OUT=paper python paper/make_figures_ieee.py      # PowerShell: $env:FIG_OUT="paper"; python paper/make_figures_ieee.py
 FIG_OUT=paper python paper/make_figures_fleet.py --inputs=L1
+FIG_OUT=paper RESULTS=reported_results python paper/make_figures_results.py      # three figures from the saved tables; needs no data
 ```
 
 **Exact numbers.** Network training depends on the number of CPU threads. `revise_train.py` and `zoe_test.py` use two threads and reproduce the saved ID.3, Born and Zoe forecasts exactly; one or four threads give slightly different networks. Python 3.11.3 was used on Windows 11; versions are in `requirements.txt`. The folds of the training scores are written out in `folds.py`, because older versions of scikit-learn split groups of the same size in another way. With them, scikit-learn 1.4.2 and 1.9.1 give the same training scores. LightGBM, NGBoost, CatBoost and InterpretML are needed for the development comparisons only.
