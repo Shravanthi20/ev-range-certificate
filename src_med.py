@@ -3,7 +3,7 @@ python src_med.py --inputs=L1 <platform|TUM>"""
 import sys, json, ast, numpy as np, torch
 tgt = sys.argv[-1]
 import experiment as E
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 if tgt == "TUM":
     import final_test  # noqa: applies the reduced inputs
     S = E.T; ref = np.load("results/final_test/VW_ID3.npz"); cfg = ast.literal_eval(str(ref["cfg"]))

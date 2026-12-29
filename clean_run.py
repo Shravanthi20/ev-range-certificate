@@ -6,7 +6,7 @@ torch.set_num_threads(2)
 MODE, KIND = sys.argv[2], sys.argv[3]
 if KIND == "raw": os.environ["SOC_UNCORRECTED"] = "1"      # experiment.py corrects the data by default
 import experiment as E
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 
 
 

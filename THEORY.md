@@ -1,6 +1,85 @@
-# Theory for the tail-wise online calibration layer (TCQR)
+# Theory: statements, proofs, and where they are used
+
+The numbers of the theorems are those of the article and its supplement. Everything in Part 3 is additional and **not** used in the article.
+
+| Statement | Article | Program | Tests |
+|---|---|---|---|
+| Theorem 1, risk certificate | Section IV-B, proof in Appendix A | `certificate.py`: `log_evidence` (equation 5), `upper_bound` (6), `monitor` | `tests/test_certificate.py`, `tests/test_certificate_details.py` |
+| Certificate for the size of misses | Section IV-B, "Size of the misses" | `fleet_eval.py`: `severity` | |
+| Alarm | Supplement, Section S1 | `certificate.py`: `log_alarm` | |
+| Spare misses h (8) and miss level a (9) | Section IV-C | `fleet_rule.py`: `Spare`, `level`; `fleet_core.py`: `limits`, `run`; `online_margin.py`: `spare`, `depart` | `tests/test_lookahead.py`, `tests/test_events.py` |
+| Theorem 2, release of reserve in a fleet | Section IV-C, proof in Appendix B | `fleet_rule.py`: `adversary`, `every_order`; `online_margin.py`: `Theorem2` | `tests/test_fleet_rule.py`, `tests/test_events.py` |
+| Theorem S1, long-run coverage of each end | Section IV-A; Supplement, Section S1 | `theory_check.py` | |
+| Propositions A to C, Corollary D | not in the article | `extensions.py`, `theory_check.py` | |
 
 ## Notation
+
+| Symbol | Meaning |
+|---|---|
+| y_t | SOC used on trip t, in percentage points (pp) |
+| β_t | upper bound on y_t, fixed at the departure |
+| x_t | 1 if trip t is a miss (y_t > β_t), otherwise 0 |
+| p_t | probability of a miss, given everything known before |
+| S, T | misses and counted trips so far; a trip with the full range as its bound is not counted |
+| p̄_T | average of p_1, ..., p_T |
+| K(S, T) or K_T(τ) | evidence that p̄_T is below τ |
+| U_T | proven upper limit on p̄_T |
+| τ, δ | risk limit (0.10) and allowed error (0.05); certified means K_T(τ) ≥ 1/δ = 20 |
+| h | spare misses |
+| m, r | other trips under way at a departure; reduced trips under way |
+| a | miss level of the upper bound, between a_min = 0.02 and a_max = 0.08 |
+
+A trip is *reduced* if it leaves with a > a_min, and *cautious* otherwise.
+
+# Part 1. The two theorems of the article
+
+## Theorem 1 (risk certificate)
+
+With B = {0.05, 0.10, ..., 0.95},
+
+  K_T(τ) = (1/19) Σ_b (1 − b)^S_T / (1 − bτ)^T,  U_T = min{τ : K_T(τ) ≥ 1/δ}, and U_T = 1 if there is no such τ.
+
+For any forecaster, any upper bound computed from information available before each trip, and any sequence of trips, P(p̄_T ≤ U_T for all T ≥ 1) ≥ 1 − δ. So with probability at least 1 − δ, no certificate is ever valid while p̄_T ≥ τ.
+
+**Assumptions.** The bound of a trip, and whether the trip is counted, are fixed before its outcome is known. The set B is fixed. Nothing else: trips may depend on each other, for example several trips of one car, and the risk may change.
+
+**What it does not say.** It is a statement about the average over the finished trips of a vehicle type. It does not bound the risk of one trip, of one car, or of future trips.
+
+**Proof.**
+1. Number the counted trips in the order in which they end. For b in B, let L^b_T = Π_t (1 − b)^x_t / (1 − b p_t). Since E[(1 − b)^x_t | past] = 1 − b p_t, each L^b is a nonnegative martingale that starts at 1, and so is their average L.
+2. By the inequality of arithmetic and geometric means, Π_t (1 − b p_t) ≤ (1 − b p̄_T)^T, hence K_T(p̄_T) ≤ L_T.
+3. Ville's inequality: P(L_T ≥ 1/δ for some T) ≤ δ. Otherwise K_T(p̄_T) < 1/δ for all T. K_T(τ) is continuous and strictly increasing in τ, so p̄_T < U_T whenever U_T < 1. ∎
+
+The count may also start again at a time that is chosen from past trips only, for example at the first certificate. The same proof holds for the later trips (supplement, Section S10).
+
+## Theorem 2 (release of reserve in a fleet)
+
+Spare misses: h = max{j ≥ 0 : K(S + j, T + 1) ≥ 1/δ}, and −1 if there is no such j. Miss level of a departing trip: a = a_min + (a_max − a_min) · min{max(h − m, 0)/4, 1}.
+
+Suppose that h ≥ r holds at some time.
+1. From then on, h ≥ r holds and the type is certified after every counted trip that ends, until a cautious trip is missed.
+2. Let the next trips to end be the reduced trips under way at this time and any cautious trips. As long as at most h − r of the cautious trips are missed, the type is certified after each counted trip among them, whatever the outcomes of the reduced trips and the order of the arrivals.
+
+**Assumptions.** None on probabilities; the statement is deterministic. h and m are those at the moment of the departure. Departures at the same time are handled one after the other, and the second one counts the first one in m.
+
+**What it does not say.** It does not protect against misses of cautious trips. A certificate can still be lost at the end of a reduced trip if a cautious trip was missed before and used up the spare misses.
+
+**Proof.** K(S, T) increases in T and decreases in S.
+
+*Part 1.* Each event keeps h ≥ r, except a miss on a cautious trip.
+- (a) A cautious departure changes neither h nor r.
+- (b) A reduced departure needs a > a_min, so h ≥ m + 1 ≥ r + 1; afterwards r is larger by one, and h ≥ r still holds.
+- (c) A trip that is not counted changes neither S nor T, and r does not grow.
+- (d) A counted trip ends without a miss: h does not fall and r does not grow. Since h ≥ 0 held before, K(S, T + 1) ≥ K(S + h, T + 1) ≥ 1/δ, so the type is certified.
+- (e) A counted reduced trip is missed: h ≥ r ≥ 1 held before, so K(S + 1, T + 1) ≥ K(S + h, T + 1) ≥ 1/δ. h falls by at most one and r by exactly one.
+
+*Part 2.* After n ≥ 1 such trips there are at most r misses on reduced and h − r on cautious trips, so s ≤ h in total, and K(S + s, T + n) ≥ K(S + h, T + 1) ≥ 1/δ. ∎
+
+With distance groups, a reduced trip needs h ≥ m + 1 in the count of the type and in that of its group, and both parts hold for each count.
+
+# Part 2. The calibration layer (supplement, Section S1)
+
+### Setting of the calibration layer
 
 **The data stream.**
 - A target platform produces trips t = 1, 2, …, T in time order.
@@ -8,7 +87,7 @@
 - After trip t, the vehicle's BMS reports y_t. No other target information is used.
 
 **The base forecaster.**
-- Any quantile forecaster gives a band [ℓ̂_t, û_t]. In the paper this is the A3 network (IEEE TTE 2025), updated online by SGD, or its federated version.
+- Any quantile forecaster gives a band [ℓ̂_t, û_t]. In the article this is the online quantile network OQRNN of Zhu et al., updated after each trip.
 - Both ℓ̂_t and û_t may depend on all data before trip t.
 
 **Exceedance scores, one per tail.**
@@ -43,15 +122,13 @@ where the +∞ point carries the weight of the test point (1). In words: the sou
 - If a^k_t ≥ 1, the offset is −10³.
 - `extensions.py` counts how often either case happens (`low_level_events`).
 
-## Theorem 1 (long-run coverage per tail, with no assumptions on the data)
+## Theorem S1 (long-run coverage of each end)
 
-(Condition: y_t lies within the clipping limits of the interval. [-100, 100] pp always satisfies it; the -10 pp used in the experiments does not hold for 11 faulty development trips, see PROTOCOL.md, Extensions XI.)
+**Assumption.** y_t lies within the limits of the interval, here −10 and 100 pp. All trips of the corrected data meet it (smallest value −4.8 pp).
 
 For any sequence (x_t, y_t), whether shifted, drifting or even adversarial, any base forecaster, any source scores, and any m0, W ≥ 0, the following holds for each tail k and every horizon T ≥ 1:
 
   | (1/T) Σ_{t=1..T} err^k_t − α_k |  ≤  (max(α_k, 1 − α_k) + γ) / (γ T).
-
-**Corollary (stranding).** Under the reserve-aware decision rule in E5, the driver departs with R + the upper bound. The long-run rate of arriving below the reserve R then converges to α/2 at rate O(1/(γT)), whatever the vehicle, driver or climate.
 
 **Proof.** This follows the argument of Gibbs & Candès (2021, Prop. 4.1), applied to each tail separately.
 
@@ -68,12 +145,13 @@ So | Σ_t (err^k_t − α_k) | = |a^k_{T+1} − a^k_1| / γ. Because a^k_1 = α_
 
 The bound does not depend on the quantile function Q. Q only has to be well defined, which the weighted quantile with the +∞ test mass is. This is why the guarantee survives the platform shift that breaks split, weighted and Mondrian conformal methods.
 
-**A finite-sample caveat to report.**
-- With α_k = 0.05 and γ = 0.01, the bound is 96/T.
-- That gives 0.11 for T = 861 trips (PHEV 2.0 L), but more than 1 for the BMW i3 (T = 70) and the PHEV 1.8 L (T = 87). For those, the guarantee says nothing on its own.
-- That is why the mixture quantile matters in the short run (Proposition 2). Theorem 1 governs the long run, and Proposition 2 the cold start.
+The bound is loose for short records: with α_k = 0.05 and γ = 0.01 it is 96/T, which is 0.11 after 860 trips and more than 1 below 96 trips. This theorem concerns TCQR and the other calibrators. The upper end of the earned margin does not use this update; its risk statement is Theorem 1.
 
-## Proposition 2 (finite-sample coverage of the mixture quantile, without ACI)
+# Part 3. Additional results, not in the article
+
+These statements belong to variants that were tried during development. No number and no claim of the article depends on them.
+
+### Proposition A. Finite-sample coverage of the mixture quantile, without ACI
 
 This step is the weighted, non-exchangeable conformal bound of Barber, Candès, Ramdas & Tibshirani (2023, Ann. Statist., Thm 2), applied to our fixed weights.
 
@@ -98,30 +176,15 @@ where δ_src is the total-variation distance between source and target score dis
 - Pure source calibration (n_t = 0) pays δ_src in full forever. That is exactly the failure of SCP, CQR and WCP seen on the BMW i3 and the PHEV 1.8 L.
 - Pure target recalibration (m0 = 0) has no finite-sample control for small n_t. That is why RECAL under-covers in the first trips (0.78 over the first 20 trips at L1).
 
-## Proposition 3 (group-conditional version)
+### Proposition B. Long-run coverage within groups
 
-Run the construction separately within each temperature band g, with its own scores, its own ACI states and its own index of the trips in that band. Then Theorem 1 holds for each (tail, band) pair with T replaced by T_g, the number of target trips in band g:
+Run the construction separately within each temperature band g, with its own scores, its own ACI states and its own index of the trips in that band. Then Theorem S1 holds for each (tail, band) pair with T replaced by T_g, the number of target trips in band g:
 
   | (1/T_g) Σ_{t: g_t = g} err^k_t − α_k | ≤ (max(α_k, 1 − α_k) + γ) / (γ T_g).
 
 So the long-run miss rate of each tail is controlled within every temperature band, not just on average. This is a long-run, group-conditional guarantee in the spirit of Bastani et al. (2022) and Gibbs et al. (2023), here applied online under platform shift. The cost is slower convergence, because each T_g < T.
 
-## Empirical check
-
-`theory_check.py` reports, for every platform, tail and input level:
-- the realised miss rate;
-- the Theorem 1 bound;
-- whether the realised rate lies within the bound (it must, by construction);
-- `low_level_events`.
-
-## References
-- Gibbs, I., & Candès, E. (2021). Adaptive conformal inference under distribution shift. *NeurIPS*.
-- Barber, R. F., Candès, E. J., Ramdas, A., & Tibshirani, R. J. (2023). Conformal prediction beyond exchangeability. *Annals of Statistics*, 51(2).
-- Romano, Y., Patterson, E., & Candès, E. (2019). Conformalized quantile regression. *NeurIPS*.
-- Bastani, O., et al. (2022). Practical adversarial multivalid conformal prediction. *NeurIPS*.
-- Gibbs, I., Cherian, J., & Candès, E. (2023). Conformal prediction with conditional guarantees. arXiv:2305.12616.
-
-## Theorem 4 (online control of the mean reserve shortfall; TCQR-R)
+### Proposition C. Online control of the mean reserve shortfall (variant TCQR-R)
 
 **Setting.** At trip t the upper bound is hi_t = min(h_t + θ_t, 100), where h_t ≥ −10 is any predictable base bound (here: TCQR's fixed-level mixture quantile). The driver departs with SOC R + hi_t, so the arrival shortfall below the reserve is ℓ_t = min((y_t − hi_t)_+, B), with y_t ≤ 100. The offset is updated by θ_{t+1} = θ_t + η(ℓ_t − β), with 0 < β < B.
 
@@ -139,10 +202,19 @@ So the long-run miss rate of each tail is controlled within every temperature ba
 - It is one-sided on purpose: it bounds the unsafe direction. The realised shortfall can fall below β when the base bound is already conservative.
 - This is the rolling risk-control argument of Feldman, Ringel & Romano (TMLR 2023), applied to an EV reserve loss.
 
-## Corollary 5 (per-driver risk levels)
+### Corollary D. Risk levels per driver
 
-Keep a separate ACI level a^k_{v,t} for each vehicle v, updated only on that vehicle's trips with that vehicle's target α_v. The calibration scores may still be pooled over the platform. Theorem 1 then applies to each vehicle's subsequence of trips: for each vehicle and tail,
+Keep a separate ACI level a^k_{v,t} for each vehicle v, updated only on that vehicle's trips with that vehicle's target α_v. The calibration scores may still be pooled over the platform. Theorem S1 then applies to each vehicle's subsequence of trips: for each vehicle and tail,
 
   |T_v⁻¹ Σ_{t∈v} err^k_t − α_v/2| ≤ (1 − α_v/2 + γ)/(γ T_v).
 
-Each driver's guarantee holds at their own chosen level, whatever the other drivers choose. Theorem 1 needs no exchangeability, so pooling the scores does not break it.
+Each driver's guarantee holds at their own chosen level, whatever the other drivers choose. Theorem S1 needs no exchangeability, so pooling the scores does not break it.
+
+# References
+- Ville, J. (1939). *Étude critique de la notion de collectif*.
+- Waudby-Smith, I., & Ramdas, A. (2024). Estimating means of bounded random variables by betting. *J. R. Stat. Soc. B*, 86(1).
+- Gibbs, I., & Candès, E. (2021). Adaptive conformal inference under distribution shift. *NeurIPS*.
+- Barber, R. F., Candès, E. J., Ramdas, A., & Tibshirani, R. J. (2023). Conformal prediction beyond exchangeability. *Annals of Statistics*, 51(2).
+- Bastani, O., et al. (2022). Practical adversarial multivalid conformal prediction. *NeurIPS*.
+- Gibbs, I., Cherian, J., & Candès, E. (2025). Conformal prediction with conditional guarantees. *J. R. Stat. Soc. B*, 87(4).
+- Feldman, S., Ringel, L., Bates, S., & Romano, Y. (2023). Achieving risk control in online learning settings. *TMLR*.

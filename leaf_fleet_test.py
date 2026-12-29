@@ -36,7 +36,7 @@ def inputs(x):
 
 
 def prepare():
-    import torch; from sklearn.model_selection import GroupKFold; from final_test import quant
+    import torch; from folds import GroupKFold; from final_test import quant
     torch.set_num_threads(2); os.environ["SOC_RETUNE"] = "1"; E, S = source(); cfg = E.tune_b3(S); q = np.zeros((len(S), 3))
     for tr, va in GroupKFold(5).split(S, groups=S.block): net, sc, med, _ = E._b3_train(S.iloc[tr], 0, *cfg[0]); q[va] = quant(net, sc, med, S.iloc[va])
     y = S.dsoc.to_numpy(); np.savez(SRC, src_lo=q[:, 0] - y, src_hi=y - q[:, 2], smed=q[:, 1], cfg=np.array(cfg, float)); print("types", sorted(S.platform.unique()), "trips", len(S), "settings", cfg, "| out-of-fold coverage", round(float(((y >= q[:, 0]) & (y <= q[:, 2])).mean()), 3))

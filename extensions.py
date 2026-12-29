@@ -2,7 +2,7 @@
 A3/B3 forecaster, federated A3 (E2). Usage: python extensions.py --inputs=L1   (resumable per platform)."""
 import copy, gc, json, os, sys, time
 import numpy as np, pandas as pd, torch
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 from sklearn.preprocessing import StandardScaler
 import experiment as E
 

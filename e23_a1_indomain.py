@@ -12,7 +12,7 @@ def job(p, fold, kind):
     sys.argv = ["x", "--inputs=L1"]; sys.path.insert(0, os.getcwd())
     import warnings; warnings.filterwarnings("ignore")
     import numpy as np
-    from sklearn.model_selection import GroupKFold
+    from folds import GroupKFold
     from lightgbm import LGBMRegressor
     import experiment as E
     E.NJ = 1; make = E.a1_learners

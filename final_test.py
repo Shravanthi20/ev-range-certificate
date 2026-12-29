@@ -3,7 +3,7 @@ import sys, os, json, time
 import numpy as np, pandas as pd, torch
 SMOKE = "--smoke" in sys.argv
 import experiment as E
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 DROP = ["elev_gain_m", "elev_loss_m", "speed_limit_mean", "share_sl_high", "intersections_per_km", "bus_stops_per_km", "focus_points_per_km"]
 E.FE = [f for f in E.FE if f not in DROP]
 E.T["elev_gain_m"] = E.T["elev_loss_m"] = 0.0

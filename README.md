@@ -11,24 +11,42 @@ When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle 
 
 ## Quick start (no dataset needed)
 ```
-pip install -r requirements.txt
+git clone https://github.com/Shravanthi20/ev-range-certificate.git
+cd ev-range-certificate
+pip install -r requirements.txt      # Python 3.11
+python -m pytest tests -v            # 71 tests, about 15 seconds
 python demo.py
-python -m pytest tests
+python online_margin.py              # the rule as an event-driven program, against the program of the paper
 ```
+For the tests, `demo.py` and `online_margin.py`, `numpy`, `pandas`, `scipy`, `numba` and `pytest` are enough.
+
+## Where to look
+
+| You want | File |
+|---|---|
+| the method in one short program (departures and arrivals, state can be saved) | `online_margin.py` |
+| the numbers of the paper | `reported_results/fleet`, `audi_fleets`, `leaf_fleets`, `after`, `robust` |
+| statements and proofs, with the sections of the paper | `THEORY.md` |
+| datasets, licences, expected numbers of trips | `DATASETS.csv`, `validate_data.py` |
+| what was decided when | `PROTOCOL.md` |
+| results that must **not** be used | `reported_results/withdrawn_79_cars`, `reported_results/drives_test` (withdrawn study) and `reported_results_first_run` (uncorrected data) |
+| older versions of the method, kept for the record | other folders of `reported_results` (`final_test`, `clean`, `revise`, `tesla_test`, `etron_test`, `rwth_test`): earlier rule or no scaling |
 
 ## Main results (three seeds)
 
-Seven vehicle types that were not used for training (`reported_results/fleet`):
+Seven vehicle types that were not used for training (`reported_results/fleet`). The ID.3 and the CUPRA Born are **development-assisted**: after the first test, their results were used to choose the scaling for long trips. No setting was chosen with the other five types; they are the **independent** group (`reported_results/robust/groups.csv`). One choice was made with their results known: the version with the scaling became the main method after both versions had been run on all seven types (`PROTOCOL.md`, Extensions XVI, F2). Without the scaling, the saved reserve on the five types is 26 % instead of 18 %, against a constant margin without the scaling. In both fleet tests, everything was fixed before the run.
 
 | Unseen type | Cars | Trips | First certificate (trip) | Certified trips: earned / constant at the same reserve | Coverage: earned / baseline | Unused reserve (pp): earned / constant 0.02 |
 |---|---|---|---|---|---|---|
-| VW ID.3 | 2 | 1023 | 45, 45, 45 | 0.93 / 0.74 | 0.888 / 0.775 | 3.6 / 4.3 |
-| CUPRA Born | 5 | 784 | 45, 66, 45 | 0.90 / 0.62 | 0.891 / 0.736 | 1.6 / 2.0 |
+| VW ID.3 (development-assisted) | 2 | 1023 | 45, 45, 45 | 0.93 / 0.74 | 0.888 / 0.775 | 3.6 / 4.3 |
+| CUPRA Born (development-assisted) | 5 | 784 | 45, 66, 45 | 0.90 / 0.62 | 0.891 / 0.736 | 1.6 / 2.0 |
 | Renault Zoe | 1 | 374 | 103, 85, 120 | 0.73 / 0.63 | 0.903 / 0.908 | 6.3 / 7.0 |
 | Tesla Model 3 | 1 | 1556 | 45, 121, 45 | 0.87 / 0.81 | 0.897 / 0.784 | 7.2 / 8.2 |
 | Audi e-tron | 1 | 2521 | 45, 66, 66 | 0.97 / 0.86 | 0.887 / 0.673 | 2.5 / 3.1 |
 | Smart electric drive | 6 | 7583 | 67, 46, 46 | 0.99 / 0.78 | 0.867 / 0.801 | 1.2 / 1.9 |
 | Mitsubishi i-MiEV / Peugeot iOn | 3 | 2132 | 45, 45, 45 | 0.95 / 0.86 | 0.875 / 0.832 | 2.3 / 3.0 |
+
+Mean of the five independent types: coverage 0.886 (baseline 0.800), miss rate 0.066, certified trips 0.90, gain over a constant margin with the same reserve 0.11 (95 % interval 0.06 to 0.17), reserve saved at the same share of certified trips 18 % (15 to 21).
 
 First fleet test: 164 863 trips of 2433 Audi e-tron in 100 separate fleets (`reported_results/audi_fleets`). The plan (`PROTOCOL.md`, Extensions XVII) and the programs were in this repository before the run (commit 1b64c06).
 
@@ -61,6 +79,12 @@ The gain is above zero in all 116 records and smaller than in the Audi fleets. F
 
 **Corrected data.** 13 of the 2478 development trips had recording errors (a missing SOC stored as 0, or charging inside the log). `experiment.py` repairs ten and leaves out three. The first four vehicle types were first tested with the uncorrected data; these results are in `reported_results_first_run/`, and `SOC_UNCORRECTED=1` reproduces them. The results of the paper are in `reported_results/`.
 
+## Further checks (`reported_results/robust`)
+- **Several tests at once** (`holm.csv`): gain and saved reserve stay significant on six of the seven types after the correction of Holm (not on the Zoe). More certified trips than CQRmix: significant on two types (Zoe, i-MiEV/iOn).
+- **Other risk limits** (`limits.csv`): median first certificate in Audi fleets of 30 cars after 243, 85 and 29 trips for limits of 0.05, 0.10 and 0.15.
+- **Errors of the planned route** (`route.csv`): the data hold driven routes; planned distance and duration are driven values with simulated errors, and **no navigation system was connected**. In ten cases with other errors, every run was certified and the average miss rate stayed at 0.063 to 0.066. On trips on which the driver leaves the route, however, 22 to 29 % are missed. The bound has to be computed again when the route changes.
+- **Repeated runs** (`repeat_check_*.txt`, `online_margin.txt`, `tests.txt`): networks trained again give the saved forecasts exactly.
+
 ## Data
 No raw data and no per-trip tables are included. Download the datasets from their owners and check their terms:
 
@@ -85,7 +109,7 @@ After step 1 and the trip tables of steps 6 and 8, `bash run_all.sh 1 2 3 4 5 6`
 
 ```
 # 1. Trip tables
-python build_trips.py
+python build_trips.py                       # python validate_data.py checks this table and those of the later steps
 python tum_trips.py <folder with the TUM .parquet files> results/tum_trips_raw.csv
 python zoe_trips.py <folder with the two Zoe .csv files> results/zoe_trips_raw.csv
 
@@ -211,16 +235,20 @@ python leaf_fleet_test.py --inputs=L1 --fleet-trips=<trips.parquet> run report -
 python fleet_check.py 10-01_2014-10,10-02_2014-10 results/leaf_fleets fleet                   # second implementation
 
 python after_certificate.py --inputs=L1                    # reserve at equal proof, trips after the first certificate (needs steps 13 to 15)
+python robust.py --inputs=L1                               # five independent types, corrected p-values, risk limits 0.05, 0.10, 0.15
+python route_errors.py --inputs=L1                         # larger and one-sided errors of the planned route; its case "main" trains again and must reproduce the forecasts
+python repeat_check.py --inputs=L1 dev                     # trains the development types again and compares with the saved forecasts (also: audi, leaf)
+python online_margin.py                                    # event-driven program against the bounds of the paper; must report differences of 0
 
 # 16. Figures of the paper (folder in FIG_OUT)
 FIG_OUT=paper python paper/make_figures_ieee.py      # PowerShell: $env:FIG_OUT="paper"; python paper/make_figures_ieee.py
 FIG_OUT=paper python paper/make_figures_fleet.py --inputs=L1
 ```
 
-**Exact numbers.** Network training depends on the number of CPU threads. `revise_train.py` and `zoe_test.py` use two threads and reproduce the saved ID.3, Born and Zoe forecasts exactly; one or four threads give slightly different networks. Python 3.11 was used; versions are in `requirements.txt`.
+**Exact numbers.** Network training depends on the number of CPU threads. `revise_train.py` and `zoe_test.py` use two threads and reproduce the saved ID.3, Born and Zoe forecasts exactly; one or four threads give slightly different networks. Python 3.11.3 was used on Windows 11; versions are in `requirements.txt`. The folds of the training scores are written out in `folds.py`, because older versions of scikit-learn split groups of the same size in another way. With them, scikit-learn 1.4.2 and 1.9.1 give the same training scores. LightGBM, NGBoost, CatBoost and InterpretML are needed for the development comparisons only.
 
 ## Protocol
-`PROTOCOL.md` records the settings, every deviation, and which choices were made before or after results were seen. It is the authors' own dated log; it was not deposited in a public registry. The plans of the two fleet tests were in this repository before the runs (commits 1b64c06 and 3046aeb). It mentions a few files of early runs (for example `results/v1_leaky/`) that are not included here. `THEORY.md` holds the statements and proofs of the calibration layer.
+`PROTOCOL.md` records the settings, every deviation, and which choices were made before or after results were seen. It is the authors' own dated log; it was not deposited in a public registry. The plans of the two fleet tests were in this repository before the runs (commits 1b64c06 and 3046aeb). It mentions a few files of early runs (for example `results/v1_leaky/`) that are not included here. `THEORY.md` holds the two theorems of the paper, the theorem of the supplement, and, marked as such, additional statements that the paper does not use.
 
 `certificate_check.py`, `headroom_check.py` and `long_diag.py` are exploratory checks and not results.
 

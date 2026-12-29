@@ -1,0 +1,8 @@
+PHEV_2.0L: 860 trips, largest difference to the saved forecasts and scores 0
+PHEV_1.4L: 791 trips, largest difference to the saved forecasts and scores 0
+Leaf_EV: 485 trips, largest difference to the saved forecasts and scores 0
+PHEV_1.5L: 184 trips, largest difference to the saved forecasts and scores 0
+PHEV_1.8L: 87 trips, largest difference to the saved forecasts and scores 0
+BMW_i3: 68 trips, largest difference to the saved forecasts and scores 0
+training scores for the test types: 2475 trips, largest difference to the saved forecasts and scores 0
+39 s

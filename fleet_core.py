@@ -40,7 +40,7 @@ def quant(src, tgt, n, level, top):
 @nb.njit(cache=True)
 def run(y, mid_lo, mid_hi, st, sl, sh, order, k, grp, ngrp, car, lim, kind, par, count):
     """Bounds (lo, hi) and miss levels.
-    kind 0: earned level, spare misses minus the trips under way if count; 1: constant level par[0]; 2: TCQR; 3: CQRmix; 4: par[0] for the first par[2] ended trips, then par[1]; 5: on/off, .08 if a spare miss is free.
+    kind 0: earned level, spare misses minus the trips under way if count; 1: constant level par[0]; 2: TCQR; 3: CQRmix; 4: par[0] for the first par[2] ended trips, then par[1]; 5: on/off, .08 if a spare miss is free; 6: earned level between par[0] and par[1] (kind 0 has .02 and .08).
     grp: distance group; ngrp = 1 uses no groups. car: number of the counter used by a trip (all 0 = one certificate per type)."""
     n = len(y); lo = np.zeros(n); hi = np.zeros(n); lev = np.zeros(n); ncar = car.max() + 1
     S = np.zeros((ncar, ngrp + 1), np.int64); T = np.zeros((ncar, ngrp + 1), np.int64); road = np.zeros((ncar, ngrp + 1), np.int64); eL = np.zeros(n); eH = np.zeros(n); tL = np.zeros(W + 1); tH = np.zeros(W + 1); m = 0; done = 0; aL = aH = .05
@@ -69,6 +69,7 @@ def run(y, mid_lo, mid_hi, st, sl, sh, order, k, grp, ngrp, car, lim, kind, par,
             a = .02 + .06 * min(max(h, 0) / 4, 1.) if kind == 0 else par[0]
             if kind == 4 and k[i] >= par[2]: a = par[1]
             if kind == 5: a = .08 if h >= 1 else .02
+            if kind == 6: a = par[0] + (par[1] - par[0]) * min(max(h, 0) / 4, 1.)
             hi[i] = mid_hi[i] + st[i] * quant(sh, tH, m, 1 - a, True); lev[i] = a; lo[i] = mid_lo[i] - st[i] * quant(sl, tL, m, .95, False)
         road[c, 0] += 1
         if ngrp > 1: road[c, 1 + grp[i]] += 1

@@ -12,7 +12,7 @@ torch.set_num_threads(NJ)
 from scipy.optimize import nnls
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 from sklearn.ensemble import (RandomForestRegressor, ExtraTreesRegressor, GradientBoostingRegressor,
                               HistGradientBoostingRegressor)
 from sklearn.gaussian_process import GaussianProcessRegressor

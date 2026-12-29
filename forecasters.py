@@ -6,7 +6,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "2")
 import numpy as np, pandas as pd
 import lightgbm as lgb
 from scipy.stats import norm
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 from ngboost import NGBRegressor
 from ngboost.distns import Normal
 import experiment as E

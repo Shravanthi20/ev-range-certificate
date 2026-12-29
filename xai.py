@@ -9,7 +9,7 @@ import numpy as np, pandas as pd, lightgbm as lgb, shap
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 import experiment as E
 
 FIG = f"{E.OUT}/fig"

@@ -1,0 +1,72 @@
+detour on 10 % of trips 1 73 s
+detour on 10 % of trips 2 73 s
+detour on 20 % of trips 0 74 s
+detour on 10 % of trips 0 75 s
+detour on 20 % of trips 2 42 s
+detour on 20 % of trips 1 42 s
+largest difference of the repeated forecasts to the saved ones: 0.0
+                                                     cover   miss  later_miss   cert   over  severe   lost
+case                          method                                                                      
+main                          OQRNN                  0.787  0.100       0.084  0.180  2.682   0.007  3.095
+                              CQRmix                 0.897  0.053       0.056  0.812  3.326   0.005  1.905
+                              Constant 0.02, scaled  0.928  0.022       0.022  0.911  4.209   0.003  1.524
+                              Main                   0.887  0.064       0.067  0.906  3.516   0.004  1.952
+random, large                 OQRNN                  0.809  0.091       0.076  0.222  3.332   0.009  4.762
+                              CQRmix                 0.898  0.051       0.052  0.824  3.975   0.007  2.762
+                              Constant 0.02, scaled  0.929  0.021       0.021  0.900  5.179   0.005  1.524
+                              Main                   0.887  0.064       0.067  0.895  4.341   0.005  2.143
+random, very large            OQRNN                  0.835  0.080       0.065  0.302  4.451   0.013  3.333
+                              CQRmix                 0.898  0.054       0.055  0.762  5.118   0.011  4.381
+                              Constant 0.02, scaled  0.930  0.021       0.021  0.897  7.055   0.006  1.286
+                              Main                   0.889  0.063       0.066  0.896  5.800   0.007  1.476
+always 10 % short             OQRNN                  0.789  0.100       0.084  0.193  2.700   0.007  3.095
+                              CQRmix                 0.897  0.053       0.054  0.806  3.345   0.006  2.286
+                              Constant 0.02, scaled  0.928  0.023       0.022  0.906  4.278   0.003  0.905
+                              Main                   0.886  0.065       0.068  0.902  3.541   0.003  1.381
+always 20 % short             OQRNN                  0.790  0.098       0.083  0.200  2.778   0.008  3.095
+                              CQRmix                 0.898  0.051       0.052  0.782  3.433   0.006  2.524
+                              Constant 0.02, scaled  0.930  0.022       0.021  0.903  4.414   0.003  1.286
+                              Main                   0.886  0.066       0.069  0.898  3.614   0.004  1.810
+always 20 % long              OQRNN                  0.791  0.099       0.085  0.242  2.679   0.006  3.476
+                              CQRmix                 0.897  0.055       0.058  0.812  3.295   0.005  2.381
+                              Constant 0.02, scaled  0.928  0.024       0.024  0.899  4.110   0.003  1.571
+                              Main                   0.888  0.063       0.066  0.897  3.460   0.004  1.810
+duration 30 % short           OQRNN                  0.787  0.104       0.090  0.121  2.667   0.007  4.000
+                              CQRmix                 0.897  0.056       0.060  0.782  3.321   0.005  2.905
+                              Constant 0.02, scaled  0.927  0.024       0.025  0.900  4.294   0.003  1.000
+                              Main                   0.887  0.064       0.067  0.889  3.582   0.003  1.476
+detour on 10 % of trips       OQRNN                  0.804  0.089       0.077  0.261  3.084   0.009  3.190
+                              CQRmix                 0.897  0.052       0.053  0.789  3.729   0.006  2.571
+                              Constant 0.02, scaled  0.928  0.023       0.023  0.914  4.872   0.004  0.952
+                              Main                   0.887  0.064       0.067  0.908  4.006   0.004  1.238
+detour on 20 % of trips       OQRNN                  0.809  0.086       0.076  0.284  3.349   0.009  3.857
+                              CQRmix                 0.897  0.054       0.056  0.772  4.009   0.007  2.619
+                              Constant 0.02, scaled  0.929  0.023       0.023  0.903  5.235   0.003  0.905
+                              Main                   0.886  0.066       0.069  0.901  4.292   0.004  1.238
+20 % short from the middle on OQRNN                  0.790  0.098       0.083  0.178  2.649   0.007  3.190
+                              CQRmix                 0.898  0.054       0.057  0.811  3.286   0.005  1.857
+                              Constant 0.02, scaled  0.929  0.022       0.022  0.911  4.188   0.003  1.524
+                              Main                   0.886  0.065       0.068  0.900  3.456   0.004  1.952
+                                               miss_off  miss_on  severe_off
+case                    method                                              
+detour on 10 % of trips OQRNN                     0.330    0.063       0.043
+                        CQRmix                    0.238    0.032       0.031
+                        Constant 0.02, scaled     0.138    0.011       0.018
+                        Main                      0.290    0.040       0.021
+detour on 20 % of trips OQRNN                     0.254    0.044       0.029
+                        CQRmix                    0.187    0.021       0.023
+                        Constant 0.02, scaled     0.088    0.006       0.010
+                        Main                      0.217    0.028       0.012
+                               first_max  never  miss_max  later_max  end  lost_reduced
+case                                                                                   
+main                               121.0      0     0.084      0.084   20             0
+random, large                      138.0      0     0.085      0.085   21             0
+random, very large                 169.0      0     0.085      0.085   21             0
+always 10 % short                  211.0      0     0.084      0.085   20             0
+always 20 % short                  121.0      0     0.085      0.086   20             0
+always 20 % long                   170.0      0     0.085      0.085   21             0
+duration 30 % short                152.0      0     0.086      0.086   20             0
+detour on 10 % of trips            136.0      0     0.084      0.084   20             0
+detour on 20 % of trips            137.0      0     0.085      0.086   20             0
+20 % short from the middle on      121.0      0     0.083      0.084   20             0
+121 s

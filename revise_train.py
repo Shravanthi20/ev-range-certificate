@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd, torch
 torch.set_num_threads(2)
 import final_test as F, zoe_test as Z
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 E = F.E; OUT = "results/revise"; PT = ("VW_ID3", "CUPRA_Born", "Renault_Zoe")
 
 

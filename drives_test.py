@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd, torch
 torch.set_num_threads(2)
 import experiment as E, certificate as K, earned as Q
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 REH = "--rehearse" in sys.argv; TYPES = ["LFP01", "NMC01", "NMC02", "NMC03"]; OUT = "results/drives_rehearsal/" if REH else "results/drives_test/"; ALL = "--all" in sys.argv; TAG = "_all" if ALL else ""
 E.FE = ["dist_km", "soc_start", "oat_c", "hour_s", "hour_c", "doy_s", "doy_c", "cap_kwh"]; G = .01; LEV = [.01, .015, .02, .025, .03, .035, .04, .045, .05, .06, .07, .08, .10, .12, .15]
 clip = lambda x: np.clip(x, -10, 100)

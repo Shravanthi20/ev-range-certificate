@@ -1,0 +1,10 @@
+20 made-up records of 600 trips: largest difference to fleet_core.py 0 | states checked 11066 breaches of Theorem 2 0
+results/fleet/VW_ID3.npz 1023 trips: largest difference 0.0 | breaches 0 in 924 states | state 54 kB
+results/fleet/CUPRA_Born.npz 784 trips: largest difference 0.0 | breaches 0 in 669 states | state 54 kB
+results/fleet/Renault_Zoe.npz 374 trips: largest difference 0.0 | breaches 0 in 262 states | state 54 kB
+results/fleet/Tesla_Model_3.npz 1556 trips: largest difference 0.0 | breaches 0 in 1351 states | state 54 kB
+results/fleet/Audi_e-tron.npz 2521 trips: largest difference 0.0 | breaches 0 in 2422 states | state 54 kB
+results/fleet/Smart_ED.npz 7583 trips: largest difference 0.0 | breaches 0 in 7501 states | state 54 kB
+results/fleet/iMiEV_iOn.npz 2132 trips: largest difference 0.0 | breaches 0 in 1969 states | state 54 kB
+results/audi_fleets/100-01.npz 2000 trips: largest difference 0.0 | breaches 0 in 1836 states | state 54 kB
+results/leaf_fleets/100-01_2015-01.npz 2000 trips: largest difference 0.0 | breaches 0 in 1907 states | state 44 kB

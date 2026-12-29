@@ -1,0 +1,2 @@
+leaf 48 runs of 16 records, 31172 trips: largest difference of the forecasts 0.0 | of the measures of all methods 8.881784197001252e-16
+155 s

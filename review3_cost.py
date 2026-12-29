@@ -7,7 +7,7 @@ torch.set_num_threads(n_thr); base = psutil.Process().memory_info().rss
 import certificate as K, earned as Q
 g = K.load("L1") if METH == "TCQR" else None
 import final_test as F, zoe_test as Z
-from sklearn.model_selection import GroupKFold
+from folds import GroupKFold
 E = F.E; cfg = Z.CFG; X = F.new_trips(); X = X[X.platform == "VW_ID3"].sort_values("start_time").reset_index(drop=True); pc = time.perf_counter; before = psutil.Process().memory_info().rss
 t = pc(); net, sc, med, _ = E._b3_train(E.T, 0, *cfg[0]); train = pc() - t; t = pc()
 if METH != "OQRNN":
