@@ -6,7 +6,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
 import certificate as K, earned as Q, fleet_core as F, fleet_eval as V
-FD = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--fleets=")), "results/audi_fleets").rstrip("/") + "/"; LD = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--leaf=")), "results/leaf_fleets").rstrip("/") + "/"; OUT = os.environ.get("FIG_OUT", "paper/latex_ieee_ojvt/figures"); PNG = os.environ.get("FIG_PNG")
+FD = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--fleets=")), "results/audi_fleets").rstrip("/") + "/"; LD = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--leaf=")), "results/leaf_fleets").rstrip("/") + "/"; OUT = os.environ.get("FIG_OUT", "../latex/figures"); PNG = os.environ.get("FIG_PNG")
 src = open("paper/make_figures.py", encoding="utf-8").read(); h = open("paper/make_figures_ieee.py", encoding="utf-8").read()
 exec(src[src.index("PL = "):src.index("fig, ax = plt.subplots(figsize=(6.0, 3.55))")])
 exec(h[h.index("plt.rcParams.update"):h.index('g = K.load("L1")')])
@@ -44,7 +44,7 @@ for a, p in zip(ax.flat, T7):
     r = F.load(p); z = F.Rec(r); lim = F.limits(len(z.y)); y = z.y[z.order]
     for nm, m, c, ls in (("OQRNN (baseline)", "OQRNN", ORANGE, ":"), ("CQRmix", "CQRmix", PURPLE, "--"), ("Earned margin", "Main", BLUE, "-")):
         hi = z.method(0, lim, m)[1][z.order]; S_, N_, cert, _ = K.monitor(y, hi); U = 100 * K.upper_bound(S_, N_); a.plot(np.arange(1, len(y) + 1), U, color=c, ls=ls, lw=1.5, label=nm)
-    k = cert.argmax(); a.plot(k + 1, U[k], "o", color=BLUE, ms=6, mec="white", mew=1.2, zorder=5); a.text(.97, .93, f"certified at\ntrip {k + 1}", transform=a.transAxes, ha="right", va="top", fontsize=7.8, bbox=dict(fc="white", ec="none", pad=1.2), zorder=6)
+    k = cert.argmax(); a.plot(k + 1, U[k], "o", color=BLUE, ms=6, mec="white", mew=1.2, zorder=5); a.text(.98, .99, f"certified at trip {k + 1}", transform=a.transAxes, ha="right", va="top", fontsize=7.6, zorder=6)
     a.axhline(10, color=INK, lw=.9, ls=(0, (1, 2))); a.set(ylim=(0, 40), xlim=(0, len(y)), xlabel="Trips completed"); a.set_title(NM[p], fontsize=8)
 for a in ax[:, 0]: a.set_ylabel("Upper limit $U_T$ (%)")
 ax[1, 3].axis("off"); ax[1, 3].legend(*ax[0, 0].get_legend_handles_labels(), loc="center"); fig.tight_layout(w_pad=.4); save(fig, "fig_certificates")

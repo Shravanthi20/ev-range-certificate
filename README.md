@@ -14,7 +14,7 @@ When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle 
 git clone https://github.com/Shravanthi20/ev-range-certificate.git
 cd ev-range-certificate
 pip install -r requirements.txt      # Python 3.11
-python -m pytest tests -v            # 76 tests, about 15 seconds
+python -m pytest tests -v            # 79 tests, about 15 seconds
 python demo.py
 python online_margin.py              # the rule as an event-driven program, against the program of the paper
 ```
@@ -84,6 +84,7 @@ The gain is above zero in all 116 records and smaller than in the Audi fleets. F
 - **Other risk limits** (`limits.csv`): median first certificate in Audi fleets of 30 cars after 243, 85 and 29 trips for limits of 0.05, 0.10 and 0.15.
 - **Errors of the planned route** (`route.csv`): the data hold driven routes; planned distance and duration are driven values with simulated errors, and **no navigation system was connected**. In ten cases with other errors, every run was certified and the average miss rate stayed at 0.063 to 0.066. On trips on which the driver leaves the route, however, 22 to 29 % are missed. The bound has to be computed again when the route changes.
 - **Routes of a route planner** (`reported_results/route`): for 2335 eVED trips, the only ones with positions, the fastest route on the OpenStreetMap roads of May 2018 was computed. Driven over planned distance has a spread of 0.048 (0.05 was assumed), the duration 0.32 (0.20 was assumed), and 4 % of the trips were driven more than 1.5 times the planned distance. With these errors all 21 runs on the seven types are still certified, but the reserve rises from 3.5 to 9.0 points, and the trips with large deviations are missed often (16 to 73 %). On 57 trips with routes planned beforehand (DEVRT), no trip exceeded its bound; that is too few for a certificate.
+- **Smallest certified margin** (`reported_results/margin`): the rule of Trakas et al. (arXiv:2610.23746) on the same forecasts. As published, its certificate is valid on 0.65 of the trips of the seven types (earned margin 0.91), and in 6 of 21 runs more than 10 % of the later trips are missed. If a margin must stay certified, the rule comes close (0.88, 5 % more reserve) and misses fewer trips. The same program checks the certificate at departure (Corollary 1), which counts every open trip as a miss.
 - **Repeated runs** (`repeat_check_*.txt`, `online_margin.txt`, `tests.txt`): networks trained again give the saved forecasts exactly.
 
 ## Data
@@ -242,6 +243,8 @@ python route_gps.py                                        # positions of the eV
 python route_plan.py                                       # fastest route of each trip (road map: see DATASETS.csv, path in ROAD_MAP)
 python route_planner_test.py --inputs=L1 errors            # then: dev, seven
 python devrt_test.py --inputs=L1                           # 57 trips with routes planned beforehand
+python smallest_margin.py --inputs=L1                      # smallest certified margin, certificate at departure
+python departure_sim.py                                    # simulated fleets in which missed trips last longer
 python repeat_check.py --inputs=L1 dev                     # trains the development types again and compares with the saved forecasts (also: audi, leaf)
 python online_margin.py                                    # event-driven program against the bounds of the paper; must report differences of 0
 

@@ -1,4 +1,4 @@
-"""PROTOCOL.md, Extensions XXII, R4: 57 trips of a Nissan Leaf e+ and a Dacia Spring with routes planned beforehand (DEVRT, Arregui et al., Data 2026, 11, 91; CC BY 4.0).
+"""PROTOCOL.md, Extensions XXII, R4: 57 trips of a Nissan Leaf e+ and a Dacia Spring with routes planned beforehand (DEVRT, Arregui et al., Data 2026, 11, 91; licence in the readme of the data: CC BY-NC-SA 4.0).
 python devrt_test.py --inputs=L1   ->  results/route/devrt.csv, devrt_trips.csv"""
 import glob, json, os, sys
 from concurrent.futures import ProcessPoolExecutor

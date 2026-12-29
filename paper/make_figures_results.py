@@ -20,7 +20,7 @@ def save(f, n):
 # reserve saved for the same share of certified trips, with 95 % intervals
 S = pd.read_csv(f"{R}/after/same_proof.csv"); g = pd.read_csv(f"{R}/robust/groups.csv"); g = g[(g.group == "five independent") & (g.measure == "reserve saved at equal certified trips")].iloc[0]
 one = lambda d, k: S[(S.data == d) & ((S.unit == k) if d == "types" else (S["size"] == k))].iloc[0][["saved", "lo", "hi"]].astype(float).to_numpy()
-rows = [("Used to choose the scaling", None, 0)] + [(l, one("types", p), 0) for p, l in T[:2]] + [("Not used to choose any setting", None, 0)] + [(l, one("types", p), 1) for p, l in T[2:]] + [("Mean of these five", np.array([g["mean"], g.lo, g.hi], float), 2), ("Fleets, planned beforehand", None, 0)] + [(f"{'Audi' if d == 'audi' else 'Leaf'}, {k} cars", one(d, k), 1) for d, k in (("audi", 10), ("audi", 30), ("audi", 100), ("leaf", 10), ("leaf", 30))]
+rows = [("Used to choose the scaling", None, 0)] + [(l, one("types", p), 0) for p, l in T[:2]] + [("Not used to tune the margin", None, 0)] + [(l, one("types", p), 1) for p, l in T[2:]] + [("Mean of these five", np.array([g["mean"], g.lo, g.hi], float), 2), ("Fleets, planned beforehand", None, 0)] + [(f"{'Audi' if d == 'audi' else 'Leaf'}, {k} cars", one(d, k), 1) for d, k in (("audi", 10), ("audi", 30), ("audi", 100), ("leaf", 10), ("leaf", 30))]
 fig, ax = plt.subplots(figsize=(COL, 2.75)); n = len(rows)
 for i, (l, v, kind) in enumerate(rows):
     y = n - 1 - i
