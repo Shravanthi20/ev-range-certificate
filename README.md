@@ -1,6 +1,6 @@
 # Risk certificates and earned reserve margins for EV range
 
-Code, protocol and aggregated results for the paper *Earned Reserve Margins With Anytime-Valid Risk Certificates for Range Estimation on New Electric Vehicle Types and Fleets*.
+Code, protocol and aggregated results for the paper *Earned Reserve Margins for Risk-Certified Electric Vehicle Range Estimation Across Vehicle Types and Fleets*.
 
 When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle type it was never trained on, this code answers: **after how many trips has the average risk of a trip using more SOC than its bound been shown to be below 10 %, and how much reserve may be released after that?** It is a statistical statement, not a safety approval.
 
@@ -14,7 +14,7 @@ When a pre-trip state-of-charge (SOC) forecaster is used on an electric vehicle 
 git clone https://github.com/Shravanthi20/ev-range-certificate.git
 cd ev-range-certificate
 pip install -r requirements.txt      # Python 3.11
-python -m pytest tests -v            # 87 tests, about 20 seconds
+python -m pytest tests -v            # 91 tests, about 40 seconds
 python demo.py
 python online_margin.py              # the rule as an event-driven program, against the program of the paper
 ```
@@ -25,7 +25,7 @@ For the tests, `demo.py` and `online_margin.py`, `numpy`, `pandas`, `scipy`, `nu
 | You want | File |
 |---|---|
 | the method in one short program (departures and arrivals, state can be saved) | `online_margin.py` |
-| the numbers of the paper | `reported_results/fleet`, `audi_fleets`, `leaf_fleets`, `after`, `robust` |
+| the numbers of the paper | `reported_results/fleet`, `audi_fleets`, `leaf_fleets`, `after`, `robust`, `route`, `review5` |
 | statements and proofs, with the sections of the paper | `THEORY.md` |
 | datasets, licences, expected numbers of trips | `DATASETS.csv`, `validate_data.py` |
 | what was decided when | `PROTOCOL.md` |
@@ -34,9 +34,9 @@ For the tests, `demo.py` and `online_margin.py`, `numpy`, `pandas`, `scipy`, `nu
 
 ## Main results (three seeds)
 
-Seven vehicle types that were not used for training (`reported_results/fleet`). The ID.3 and the CUPRA Born are **development-assisted**: after the first test, their results were used to choose the scaling for long trips. No setting was chosen with the other five types; they are the **independent** group (`reported_results/robust/groups.csv`). One choice was made with their results known: the version with the scaling became the main method after both versions had been run on all seven types (`PROTOCOL.md`, Extensions XVI, F2). Without the scaling, the saved reserve on the five types is 26 % instead of 18 %, against a constant margin without the scaling. In both fleet tests, everything was fixed before the run.
+Seven vehicle types that were not used for training (`reported_results/fleet`). The ID.3 and the CUPRA Born are **development-assisted**: after the first test, their results were used to choose the scaling for long trips. No setting was chosen with the other five types; they are the group **held out from parameter tuning** (`reported_results/robust/groups.csv`). One choice was made with their results known: the version with the scaling became the main method after both versions had been run on all seven types (`PROTOCOL.md`, Extensions XVI, F2). Without the scaling, the saved reserve on the five types is 26 % instead of 18 %, against a fixed calibration level without the scaling. In both fleet tests, everything was fixed before the run.
 
-| Unseen type | Cars | Trips | First certificate (trip) | Certified trips: earned / constant at the same reserve | Coverage: earned / baseline | Unused reserve (pp): earned / constant 0.02 |
+| Unseen type | Cars | Trips | First certificate (trip) | Certified trips: earned / fixed level at the same reserve | Coverage: earned / baseline | Unused reserve (pp): earned / fixed level 0.02 |
 |---|---|---|---|---|---|---|
 | VW ID.3 (development-assisted) | 2 | 1023 | 45, 45, 45 | 0.93 / 0.74 | 0.888 / 0.775 | 3.6 / 4.3 |
 | CUPRA Born (development-assisted) | 5 | 784 | 45, 66, 45 | 0.90 / 0.62 | 0.891 / 0.736 | 1.6 / 2.0 |
@@ -46,11 +46,11 @@ Seven vehicle types that were not used for training (`reported_results/fleet`). 
 | Smart electric drive | 6 | 7583 | 67, 46, 46 | 0.99 / 0.78 | 0.867 / 0.801 | 1.2 / 1.9 |
 | Mitsubishi i-MiEV / Peugeot iOn | 3 | 2132 | 45, 45, 45 | 0.95 / 0.86 | 0.875 / 0.832 | 2.3 / 3.0 |
 
-Mean of the five independent types: coverage 0.886 (baseline 0.800), miss rate 0.066, certified trips 0.90, gain over a constant margin with the same reserve 0.11 (95 % interval 0.06 to 0.17), reserve saved at the same share of certified trips 18 % (15 to 21).
+Mean of the five held-out types: coverage 0.886 (baseline 0.800), miss rate 0.066, certified trips 0.90, gain over a fixed calibration level with the same reserve 0.11 (95 % interval 0.06 to 0.17), reserve saved at the same share of certified trips 18 % (15 to 21).
 
 First fleet test: 164 863 trips of 2433 Audi e-tron in 100 separate fleets (`reported_results/audi_fleets`). The plan (`PROTOCOL.md`, Extensions XVII) and the programs were in this repository before the run (commit 1b64c06).
 
-| Fleets | First certificate (trip) | Certified trips: earned / constant at the same reserve | Gain (95 % interval over the fleets) | Coverage: earned / baseline | Unused reserve (pp): earned / constant 0.02 | Certified states at risk from trips under way: this rule / earlier rule |
+| Fleets | First certificate (trip) | Certified trips: earned / fixed level at the same reserve | Gain (95 % interval over the fleets) | Coverage: earned / baseline | Unused reserve (pp): earned / fixed level 0.02 | Certified states at risk from trips under way: this rule / earlier rule |
 |---|---|---|---|---|---|---|
 | 60 fleets of 10 cars | 45 to 211 | 0.91 / 0.79 | 0.12 (0.11 to 0.13) | 0.892 / 0.725 | 3.6 / 4.3 | 0.0 / 0.1 % |
 | 30 fleets of 30 cars | 45 to 227 | 0.94 / 0.81 | 0.13 (0.11 to 0.15) | 0.887 / 0.736 | 3.6 / 4.5 | 0.0 / 0.2 % |
@@ -60,7 +60,7 @@ The gain is above zero in each of the 100 fleets. The results with the trips in 
 
 Second fleet test: 157 511 trips of 205 Nissan Leaf (24 kWh) in Great Britain, every fleet started in October, January, April and July (`reported_results/leaf_fleets`). The plan (`PROTOCOL.md`, Extensions XVIII) and the programs were in this repository before the run (commit 3046aeb). The Leaf is one of the six development types, so the forecaster was trained again without it. The fleets of different size use the same cars.
 
-| Fleets, four starts each | First certificate (trip) | Certified trips: earned / constant at the same reserve | Gain (95 % interval over the fleets) | Coverage: earned / baseline | Unused reserve (pp): earned / constant 0.02 | Certified states at risk from trips under way: this rule / earlier rule |
+| Fleets, four starts each | First certificate (trip) | Certified trips: earned / fixed level at the same reserve | Gain (95 % interval over the fleets) | Coverage: earned / baseline | Unused reserve (pp): earned / fixed level 0.02 | Certified states at risk from trips under way: this rule / earlier rule |
 |---|---|---|---|---|---|---|
 | 20 fleets of 10 cars (primary) | 45 to 152 | 0.96 / 0.86 | 0.10 (0.09 to 0.11) | 0.881 / 0.826 | 3.4 / 4.4 | 0.0 / 0.1 % |
 | 6 fleets of 30 cars | 45 to 152 | 0.95 / 0.88 | 0.07 (0.07 to 0.08) | 0.882 / 0.827 | 3.5 / 4.4 | 0.0 / 0.4 % |
@@ -69,11 +69,11 @@ Second fleet test: 157 511 trips of 205 Nissan Leaf (24 kWh) in Great Britain, e
 
 The gain is above zero in all 116 records and smaller than in the Audi fleets. Few certificates were lost with any version of the rule, so counting the trips under way prevented hardly any loss here. The results with the trips slower than 5 km/h are in the files ending in `_slow.csv`; they give the same picture (gain 0.10 in fleets of 10 cars).
 
-**Same proof, less reserve** (`after_certificate.py`, `reported_results/after`). For the same share of certified trips, the earned margin holds 9 to 26 % less unused reserve than a constant margin on the seven types (the interval of the Zoe includes zero), 19 % less in the Audi fleets of 30 cars, and 22 % less in the Nissan fleets of 10 cars. It misses more trips for this, 5 to 8 % instead of 2 to 3 %.
+**Same proof, less reserve** (`after_certificate.py`, `reported_results/after`). For the same share of certified trips, the earned margin holds 9 to 26 % less unused reserve than a fixed calibration level on the seven types (the interval of the Zoe includes zero), 19 % less in the Audi fleets of 30 cars, and 22 % less in the Nissan fleets of 10 cars. It misses more trips for this, 5 to 8 % instead of 2 to 3 %.
 
 **After the first certificate.** On the trips that started after the first certificate, the earned margin missed 5.6 to 8.3 % on the seven types and 6.2 to 7.9 % in the fleets, below 10 % in each of the 672 runs. This analysis was made after all tests (`PROTOCOL.md`, Extensions XX).
 
-**What the method does not do.** The first certificate comes at the same trip as with the constant level 0.02. At the same miss rate, a constant margin needs less reserve on all seven types and in the fleets. In fleets of 10 to 100 cars, the calibrator CQRmix holds 0.6 to 1.0 km (Audi) and 0.1 to 0.3 km (Nissan) less range per trip and has fewer misses, but it is certified on 0.06 to 0.15 fewer of the trips. On the Zoe, the interval of the gain over a constant margin includes zero. Counting the trips under way costs 0.3 to 3.7 % more reserve in these fleets and 6.5 % in one of 1000 cars. The certificate is about the average over a vehicle type so far, not about each car, each trip or the future.
+**What the method does not do.** The first certificate comes at the same trip as with the fixed level 0.02. At the same miss rate, a fixed calibration level needs less reserve on all seven types and in the fleets. In fleets of 10 to 100 cars, the calibrator CQRmix holds 0.6 to 1.0 km (Audi) and 0.1 to 0.3 km (Nissan) less range per trip and has fewer misses, but it is certified on 0.06 to 0.15 fewer of the trips. On the Zoe, the interval of the gain over a fixed calibration level includes zero. Counting the trips under way costs 0.3 to 3.7 % more reserve in these fleets and 6.5 % in one of 1000 cars. The certificate is about the average over a vehicle type so far, not about each car, each trip or the future.
 
 **Withdrawn study.** An earlier version contained a study of 79 cars from public charging records. The source contains altered copies: 205 pairs of files hold the same charges, shifted by whole days and with changed odometer values, partly under another battery type (`drives_copies.py`). The study is withdrawn. Its old results are kept in `reported_results/drives_test` and `reported_results/withdrawn_79_cars` for the record and must not be used.
 
@@ -87,6 +87,9 @@ The gain is above zero in all 116 records and smaller than in the Audi fleets. F
 - **Errors of the planned route** (`route.csv`): the data hold driven routes; planned distance and duration are driven values with simulated errors, and **no navigation system was connected**. In ten cases with other errors, every run was certified and the average miss rate stayed at 0.063 to 0.066. On trips on which the driver leaves the route, however, 22 to 29 % are missed. The bound has to be computed again when the route changes.
 - **Routes of a route planner** (`reported_results/route`): for 2335 eVED trips, the only ones with positions, the fastest route on the OpenStreetMap roads of May 2018 was computed. Driven over planned distance has a spread of 0.048 (0.05 was assumed), the duration 0.32 (0.20 was assumed), and 4 % of the trips were driven more than 1.5 times the planned distance. With these errors all 21 runs on the seven types are still certified, but the reserve rises from 3.5 to 9.0 points, and the trips with large deviations are missed often (16 to 73 %). On 57 trips with routes planned beforehand (DEVRT), no trip exceeded its bound; that is too few for a certificate.
 - **Smallest certified margin** (`reported_results/margin`): a simplified form of the rule of Trakas et al. (arXiv:2610.23746) on the same forecasts. Their check that the risk has not risen since the test needs constants that are not known here and is left out. If a margin stays in use once it has passed, the certificate is valid on 0.65 of the trips of the seven types (earned margin 0.91), and in 6 of 21 runs more than 10 % of the later trips are missed. If a margin must be certified at each departure, the rule comes close (0.88, 5 % more reserve) and misses fewer trips. The same program checks the certificate at departure (Corollary 1), which counts every open trip as a miss.
+- **Size of the misses** (`reported_results/review5/size.csv`): shortfall without the cap of the severity certificate, percentiles over all trips and over the missed trips.
+- **New bound after a change of the route** (`route_change.py`, `route_change.csv`; `detour.csv`): on the 182 recorded trips driven more than 1.2 times the planned distance, the earned margin misses 41 % with the bound of the departure, 28 % after the first and 6 % after the last recalculation. The destination has to be known.
+- **Other capacities, missing inputs, late and missing reports, trips left out** (`review5.py`; `leaf_summary.csv`, `missing.csv`, `late.csv`, `left_out*.csv`): made after the tests (`PROTOCOL.md`, Extensions XXV).
 - **Repeated runs** (`repeat_check_*.txt`, `online_margin.txt`, `tests.txt`): networks trained again give the saved forecasts exactly.
 
 ## Data
@@ -242,11 +245,15 @@ python leaf_fleet_test.py --inputs=L1 --fleet-trips=<trips.parquet> run report -
 python fleet_check.py 10-01_2014-10,10-02_2014-10 results/leaf_fleets fleet                   # second implementation
 
 python after_certificate.py --inputs=L1                    # reserve at equal proof, trips after the first certificate (needs steps 13 to 15)
-python robust.py --inputs=L1                               # five independent types, corrected p-values, risk limits 0.05, 0.10, 0.15
+python robust.py --inputs=L1                               # five held-out types, corrected p-values, risk limits 0.05, 0.10, 0.15
 python route_errors.py --inputs=L1                         # larger and one-sided errors of the planned route; its case "main" trains again and must reproduce the forecasts
 python route_gps.py                                        # positions of the eVED trips
 python route_plan.py                                       # fastest route of each trip (road map: see DATASETS.csv, path in ROAD_MAP)
 python route_planner_test.py --inputs=L1 errors            # then: dev, seven
+python route_change.py --inputs=L1 points                  # remaining route after every 500 m; then: test
+python review5.py --inputs=L1 size                         # also: example, local, detour, missing
+python review5.py --inputs=L1 --fleet-trips=<trips of step 14> late       # also: left (about 15 minutes, 8 processes)
+python review5.py --inputs=L1 --fleet-trips=<trips of step 15> leaf       # other capacities of the Leaf
 python devrt_test.py --inputs=L1                           # 57 trips with routes planned beforehand
 python smallest_margin.py --inputs=L1                      # smallest certified margin, certificate at departure
 python departure_sim.py                                    # simulated fleets in which missed trips last longer
@@ -256,7 +263,7 @@ python online_margin.py                                    # event-driven progra
 # 16. Figures of the paper (folder in FIG_OUT)
 FIG_OUT=paper python paper/make_figures_ieee.py      # PowerShell: $env:FIG_OUT="paper"; python paper/make_figures_ieee.py
 FIG_OUT=paper python paper/make_figures_fleet.py --inputs=L1
-FIG_OUT=paper RESULTS=reported_results python paper/make_figures_results.py      # three figures from the saved tables; needs no data
+FIG_OUT=paper RESULTS=reported_results python paper/make_figures_results.py      # four figures from the saved tables; needs no data
 ```
 
 **Exact numbers.** Network training depends on the number of CPU threads. `revise_train.py` and `zoe_test.py` use two threads and reproduce the saved ID.3, Born and Zoe forecasts exactly; one or four threads give slightly different networks. Python 3.11.3 was used on Windows 11; versions are in `requirements.txt`. The folds of the training scores are written out in `folds.py`, because older versions of scikit-learn split groups of the same size in another way. With them, scikit-learn 1.4.2 and 1.9.1 give the same training scores. LightGBM, NGBoost, CatBoost and InterpretML are needed for the development comparisons only.

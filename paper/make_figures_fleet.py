@@ -18,7 +18,7 @@ T7 = V.T7; NM = dict(zip(T7, ["VW ID.3", "CUPRA Born", "Renault Zoe", "Tesla Mod
 
 # overview
 b = src[src.index("fig, ax = plt.subplots(figsize=(6.0, 3.55))"):src.index("# ----", src.index("fig1_framework.png"))].replace("(6.0, 3.55)", "(FULL, 2.75)").replace('fig.savefig(f"{OUT}/fig1_framework.png"); plt.close(fig)', 'save(fig, "fig_framework")')
-for o_, n_ in (("Source trips", "Training trips"), ("Source scores", "Training scores"), ('"Calibration (TCQR)", "source scores + last\\n200 target scores,\\neach tail separately"', '"Calibration", "training scores + last\\n200 new scores, scaled\\nwith the trip size"'), ("route, ETA, elevation", "route, duration, elevation"), ('"spare misses set the\\nupper-tail level\\n" r"$a$ from 0.02 to 0.08"', '"spare misses minus\\nother trips under way\\n" r"set $a$, 0.02 to 0.08"'), ("tail level", "miss level")): assert o_ in b, o_; b = b.replace(o_, n_)
+for o_, n_ in (("Source trips", "Training trips"), ("Source scores", "Training scores"), ('"Calibration (TCQR)", "source scores + last\\n200 target scores,\\neach tail separately"', '"Calibration", "training scores + last\\n200 new scores, scaled\\nwith the trip size"'), ("route, ETA, elevation", "route, duration, elevation"), ('"spare misses set the\\nupper-tail level\\n" r"$a$ from 0.02 to 0.08"', '"spare misses minus\\nother trips under way\\n" r"set $a$, 0.02 to 0.08"'), ("tail level", "miss level"), (r'r"proven limit $U_T$ on" "\naverage risk; certified\n" r"if', r'r"limit $U_T$ on the average" "\nrisk of completed trips;\n" r"certified if')): assert o_ in b, o_; b = b.replace(o_, n_)
 def box(ax, x, y, w, h, title, text, fc, ec, lw=1.0):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.012", fc=fc, ec=ec, lw=lw))
     ax.text(x + w / 2, y + h - .022, title, ha="center", va="top", fontsize=9, fontweight="bold", color=INK); ax.text(x + w / 2, y + .022, text, ha="center", va="bottom", fontsize=8.4, color=INK, linespacing=1.2)
@@ -53,7 +53,7 @@ ax[1, 3].axis("off"); ax[1, 3].legend(*ax[0, 0].get_legend_handles_labels(), loc
 C = pd.read_csv("results/fleet/curve.csv").query("scaled == 1").groupby(["type", "level"])[["over", "cert"]].mean(); M = pd.read_csv("results/fleet/summary.csv").groupby(["type", "method"])[["over", "cert"]].mean(); FC, FM = (pd.read_csv(f"{FD}{n}.csv") for n in ("curve", "summary")); FC = FC.groupby(["size", "level"])[["over", "cert"]].mean(); FM = FM.groupby(["size", "method"])[["over", "cert"]].mean(); LC, LM = (pd.read_csv(f"{LD}{n}.csv").query("size == 10").groupby(k)[["over", "cert"]].mean() for n, k in (("curve", "level"), ("summary", "method")))
 fig, ax = plt.subplots(2, 6, figsize=(FULL, 2.35), sharey=True); P = [(NM[p], C.loc[p], M.loc[p]) for p in T7] + [(f"Audi, {s} cars", FC.loc[s], FM.loc[s]) for s in (10, 30, 100)] + [("Leaf, 10 cars", LC, LM)]
 for z, (t, c, m) in zip(ax.flat, P):
-    c = c.loc[.01:.10]; z.plot(c.over, c.cert, "-o", color=ORANGE, ms=2.8, lw=1.3, label="Constant level,\n0.01 to 0.10")
+    c = c.loc[.01:.10]; z.plot(c.over, c.cert, "-o", color=ORANGE, ms=2.8, lw=1.3, label="Fixed level,\n0.01 to 0.10")
     for q, col, mk, l in (("TCQR", GREEN, "s", "TCQR"), ("CQRmix", PURPLE, "^", "CQRmix")): z.plot(*m.loc[q], mk, color=col, ms=5, mec="white", mew=.6, label=l)
     z.plot(*m.loc["Main"], "*", color=BLUE, ms=11, mec="white", mew=.6, label="Earned margin", zorder=5); z.set_title(t, fontsize=8); z.set_ylim(-.03, 1.03); z.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4))
 for z in ax.flat[5:11]: z.set_xlabel("Unused reserve (pp)")

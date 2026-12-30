@@ -1,4 +1,4 @@
-"""Publication figures for the WEVJ manuscript. Run from soc_study/: python paper/make_figures.py"""
+"""Publication figures for the WEVJ manuscript. Run from the folder above: python paper/make_figures.py"""
 import json, os
 import numpy as np, pandas as pd
 import matplotlib

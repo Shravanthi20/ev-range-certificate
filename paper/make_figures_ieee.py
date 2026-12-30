@@ -1,4 +1,4 @@
-"""Figures of the IEEE version (vector PDF). Run from soc_study/: python paper/make_figures_ieee.py"""
+"""Figures of the IEEE version (vector PDF). Run from the folder above: python paper/make_figures_ieee.py"""
 import sys; sys.path.insert(0, ".")
 import json, os, re
 import numpy as np, pandas as pd
@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
 import certificate as K, earned as Q, earned_eval as V
 src = open("paper/make_figures.py", encoding="utf-8").read()
-OUT = os.environ.get("FIG_OUT", "paper/latex_ieee_ojvt/figures")
+OUT = os.environ.get("FIG_OUT", "../latex/figures")
 exec(src[src.index("PL = "):src.index("# ----", src.index("def arrow"))])          # palette, data, box and arrow helpers
 plt.rcParams.update({"font.serif": ["Times New Roman", "DejaVu Serif"], "mathtext.fontset": "stix", "font.size": 8, "axes.labelsize": 8, "xtick.labelsize": 7.5,
                      "ytick.labelsize": 7.5, "legend.fontsize": 7.5, "pdf.fonttype": 42, "savefig.pad_inches": 0.02, "xtick.color": INK, "ytick.color": INK})
@@ -147,7 +147,7 @@ if os.environ.get("FIG_SHAP"):
         for j in range(6): v = 100 * X.values[i, j]; ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=7.5, color="white" if v > 17 else INK)
     ax.set_yticks(range(12), lab); ax.set_xticks(range(6), [LAB[p] for p in PL]); ax.tick_params(length=0); [q.set_visible(False) for q in ax.spines.values()]; save(fig, "fig_risk")
 
-# 13 certified trips and miss rate against unused reserve (constant levels against the earned margin)
+# 13 certified trips and miss rate against unused reserve (fixed levels against the earned margin)
 import csv
 if os.path.exists("results/revise/curve.csv"):
     C = pd.read_csv("results/revise/curve.csv"); TC = pd.read_csv("results/tesla_test/curve.csv"); TS = pd.read_csv("results/tesla_test/summary.csv"); TS["platform"] = TC["platform"] = "Tesla_Model_3"; TE = TS[TS.method == "Earned"].rename(columns=dict(cert="cert_share")); C = pd.concat([C, TC, TE[["platform", "over", "cert_share", "miss"]]]); C["g"] = C.platform.where(C.platform.isin(TEST), "Development"); C["level"] = C.level.fillna(-1)
@@ -158,7 +158,7 @@ if os.path.exists("results/revise/curve.csv"):
     for j, (g_, t) in enumerate([("Development", "Development (6 types)"), *TL.items()]):
         a = A.loc[g_]; c = a.drop(index=-1).loc[.01:.10]; e = a.loc[-1]
         for i, q in enumerate(("cert_share", "miss")):
-            x = ax[i, j]; x.plot(c.over, c[q], "-o", color=ORANGE, ms=3, lw=1.3, label="Constant level, 0.01 to 0.10")
+            x = ax[i, j]; x.plot(c.over, c[q], "-o", color=ORANGE, ms=3, lw=1.3, label="Fixed level, 0.01 to 0.10")
             for m, col, mk in (("TCQR", GREEN, "s"), ("CQRmix", PURPLE, "^"), ("PID", GREY, "D")): x.plot(B.loc[(g_, m), "over"], B.loc[(g_, m), q], mk, color=col, ms=5, label="Conformal PID" if m == "PID" else m, mec="white", mew=.6)
             x.plot(XT.loc[g_, "over"], XT.loc[g_, "cert" if i == 0 else "miss"], "P", color=YELLOW, ms=6.5, mec="white", mew=.6, label="Earned, long-trip ext.", zorder=4)
             x.plot(e.over, e[q], "*", color=BLUE, ms=11, mec="white", mew=.6, label="Earned margin", zorder=5); x.spines[["top", "right"]].set_visible(False); x.grid(alpha=.25, lw=.5)
@@ -169,7 +169,7 @@ if os.path.exists("results/revise/curve.csv"):
     TD = pd.read_csv("results/tesla_test/distance.csv").assign(platform="Tesla_Model_3"); TD["bin"] += " km"; X = pd.concat([pd.read_csv("results/revise/dist.csv"), TD, pd.read_csv("results/revise/dist_ext.csv")]); BN = ["0.5-5 km", "5-10 km", "10-20 km", "20-50 km", ">50 km"]; EW = two("ci"); EW["bin"] += " km"; X = pd.concat([X, EW]); fig, ax = plt.subplots(2, 4, figsize=(FULL, 3.0), sharey=True); lg = ax[1, 3]; ax = ax.ravel()
     for x, (p, t) in zip(ax, (TL | NEWT).items()):
         z = X[X.platform == p]; n = z[z.method == "Earned"].groupby("bin").n.first(); bb = [b_ for b_ in BN if n.get(b_, 0) >= 10]
-        for m, col, mk, l in (("OQRNN", ORANGE, "o", "OQRNN (baseline)"), ("CQRmix", PURPLE, "^", "CQRmix"), ("Constant 0.02", YELLOW, "D", "Constant level 0.02"), ("Earned", BLUE, "s", "Earned margin"), ("Extension", GREEN, "v", "Earned, long-trip ext.")):
+        for m, col, mk, l in (("OQRNN", ORANGE, "o", "OQRNN (baseline)"), ("CQRmix", PURPLE, "^", "CQRmix"), ("Constant 0.02", YELLOW, "D", "Fixed level 0.02"), ("Earned", BLUE, "s", "Earned margin"), ("Extension", GREEN, "v", "Earned, long-trip ext.")):
             v = z[z.method == m].groupby("bin").cover.mean().reindex(bb); x.plot(range(len(bb)), v, "-", marker=mk, color=col, ms=4, lw=1.3, label=l, mec="white", mew=.5)
         x.axhline(.9, color=INK, lw=.8, ls="--"); x.set_xticks(range(len(bb)), [f"{b_.replace(' km', '').replace('0.5-5', '<5').replace('-', '–')}\n({n[b_]})" for b_ in bb]); x.set_title(t, fontsize=8); x.tick_params(axis="x", labelsize=6.8); x.spines[["top", "right"]].set_visible(False); x.grid(axis="y", alpha=.25, lw=.5); x.set_xlim(-.25, len(bb) - .75)
     ax[0].set_ylabel("Coverage"); ax[4].set_ylabel("Coverage"); ax[0].set_ylim(.5, 1); [x.set_xlabel("Distance (km); (trips)") for x in ax[3:7]]; lg.axis("off"); lg.legend(*ax[0].get_legend_handles_labels(), loc="center", frameon=False); fig.tight_layout(w_pad=1, h_pad=.6); save(fig, "fig_distance")
@@ -180,8 +180,8 @@ if os.path.exists("results/clean/curve.csv"):
     CV = pd.concat([c1.rename(columns=dict(platform="type"))[["type", "level", "over", "cert"]], c2[["type", "level", "over", "cert"]]]).groupby(["type", "level"]).mean(); MT = pd.concat([m1[["type", "method", "over", "cert"]], m2[["type", "method", "over", "cert"]]]).groupby(["type", "method"]).mean()
     fig, ax = plt.subplots(2, 6, figsize=(FULL, 3.2), sharey=True); T8 = dict(TL) | NEWT | {k: f"{k} ({n} cars)" for k, n in (("LFP01", 22), ("NMC01", 20), ("NMC02", 19), ("NMC03", 18))}
     for z, (p, t) in zip(ax.flat, T8.items()):
-        c = CV.loc[p].loc[.01:.10]; z.plot(c.over, c.cert, "-o", color=ORANGE, ms=2.8, lw=1.3, label="Constant level, 0.01 to 0.10")
+        c = CV.loc[p].loc[.01:.10]; z.plot(c.over, c.cert, "-o", color=ORANGE, ms=2.8, lw=1.3, label="Fixed level, 0.01 to 0.10")
         for m, col, mk, l in (("TCQR", GREEN, "s", "TCQR"), ("CQRmix", PURPLE, "^", "CQRmix"), ("PID", GREY, "D", "Conformal PID")): z.plot(*MT.loc[(p, m)], mk, color=col, ms=5, mec="white", mew=.6, label=l)
         z.plot(*MT.loc[(p, "Extension")], "P", color=YELLOW, ms=6.5, mec="white", mew=.6, label="Earned, long-trip ext.", zorder=4); z.plot(*MT.loc[(p, "Earned")], "*", color=BLUE, ms=11, mec="white", mew=.6, label="Earned margin", zorder=5); z.set_title(t, fontsize=8); z.set_ylim(-.03, 1.02)
     for z in ax[1, :5]: z.set_xlabel("Unused reserve (pp)")
-    ax[0, 0].set_ylabel("Certified trips"); ax[1, 0].set_ylabel("Certified trips or drives"); ax[1, 5].axis("off"); H_, L_ = ax[0, 0].get_legend_handles_labels(); L_[0] = "Constant level,\n0.01 to 0.10"; ax[1, 5].legend(H_, L_, loc="center", handletextpad=.4, borderpad=0); fig.tight_layout(w_pad=.6, h_pad=.9); save(fig, "fig_same")
+    ax[0, 0].set_ylabel("Certified trips"); ax[1, 0].set_ylabel("Certified trips or drives"); ax[1, 5].axis("off"); H_, L_ = ax[0, 0].get_legend_handles_labels(); L_[0] = "Fixed level,\n0.01 to 0.10"; ax[1, 5].legend(H_, L_, loc="center", handletextpad=.4, borderpad=0); fig.tight_layout(w_pad=.6, h_pad=.9); save(fig, "fig_same")
